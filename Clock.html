@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>24-Hour Digital Clock</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 1rem;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .clock-card {
+      position: relative;
+      background: var(--card);
+      padding: 4.5rem 3rem 3rem;
+      border-radius: 20px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 640px;
+      transition: all 0.25s ease;
+    }
+
+    body.is-fullscreen {
+      padding: 0;
+      background: var(--card);
+    }
+
+    body.is-fullscreen .clock-card {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      max-width: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    body.is-fullscreen .time-wrapper {
+      font-size: clamp(4.5rem, 18vw, 15rem);
+    }
+
+    .top-bar {
+      position: absolute;
+      top: 1.1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 0.5rem;
+      z-index: 10;
+    }
+
+    .top-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .top-btn:hover {
+      background: var(--bg);
+    }
+
+    .time-wrapper {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      font-size: clamp(4rem, 15vw, 8.5rem);
+      font-weight: 700;
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    #seconds {
+      font-size: 0.42em;
+      font-weight: 600;
+      color: var(--muted);
+      margin-left: 0.25rem;
+      letter-spacing: 1px;
+    }
+
+    #date {
+      font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+      color: var(--muted);
+      margin-top: 0.85rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="clock-card">
+    <div class="top-bar">
+      <button id="theme-btn" class="top-btn" onclick="toggleTheme()">Dark Mode</button>
+      <button id="fullscreen-btn" class="top-btn" onclick="toggleFullScreen()">Full Screen</button>
+    </div>
+
+    <div class="time-wrapper">
+      <span id="hours-minutes">00:00</span><span id="seconds">00</span>
+    </div>
+    <div id="date">Loading date...</div>
+  </div>
+
+  <script>
+    const hmEl = document.getElementById("hours-minutes");
+    const secEl = document.getElementById("seconds");
+    const dateEl = document.getElementById("date");
+    const themeBtn = document.getElementById("theme-btn");
+    const fullscreenBtn = document.getElementById("fullscreen-btn");
+
+    function updateClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, "0");
+      const minutes = String(now.getMinutes()).padStart(2, "0");
+      const seconds = String(now.getSeconds()).padStart(2, "0");
+
+      hmEl.textContent = `${hours}:${minutes}`;
+      secEl.textContent = seconds;
+
+      dateEl.textContent = now.toLocaleDateString([], {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      const isDark = document.body.classList.contains("dark");
+      themeBtn.textContent = isDark ? "Light Mode" : "Dark Mode";
+    }
+
+    function syncFullScreenState() {
+      const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      document.body.classList.toggle("is-fullscreen", isFull);
+      fullscreenBtn.textContent = isFull ? "Exit Full Screen" : "Full Screen";
+    }
+
+    function toggleFullScreen() {
+      const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!isFull) {
+        const el = document.documentElement;
+        if (el.requestFullscreen) {
+          el.requestFullscreen();
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+    }
+
+    document.addEventListener("fullscreenchange", syncFullScreenState);
+    document.addEventListener("webkitfullscreenchange", syncFullScreenState);
+
+    updateClock();
+    setInterval(updateClock, 200);
+  </script>
+
+</body>
+</html>
