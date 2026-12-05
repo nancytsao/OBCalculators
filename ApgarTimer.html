@@ -57,6 +57,39 @@
       gap: 3rem;
       flex-wrap: wrap;
       justify-content: center;
+      transition: all 0.25s ease;
+    }
+
+    /* Fullscreen Mode Styling */
+    body.is-fullscreen {
+      padding: 0;
+      background: var(--card);
+    }
+
+    body.is-fullscreen .container {
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 4rem 3rem 2rem;
+      box-sizing: border-box;
+      gap: 4.5rem;
+    }
+
+    body.is-fullscreen #main-display {
+      font-size: clamp(6.5rem, 16vw, 13rem);
+    }
+
+    body.is-fullscreen button.action-btn {
+      width: 170px;
+      font-size: 1.25rem;
+      padding: 0.9rem 1.5rem;
+    }
+
+    body.is-fullscreen .recorded-text {
+      font-size: 1.25rem;
+      padding: 0.85rem 1.15rem;
     }
 
     .top-bar {
@@ -204,6 +237,7 @@
       <button id="mute-btn" class="top-btn" onclick="toggleMute()">Mute</button>
       <button id="reset-btn" class="top-btn" onclick="resetAll()">Reset</button>
       <button id="theme-btn" class="top-btn" onclick="toggleTheme()">Dark Mode</button>
+      <button id="fullscreen-btn" class="top-btn" onclick="toggleFullScreen()">Full Screen</button>
     </div>
 
     <div class="display-section">
@@ -230,6 +264,7 @@
     const alertBanner = document.getElementById("alert-banner");
     const themeBtn = document.getElementById("theme-btn");
     const muteBtn = document.getElementById("mute-btn");
+    const fullscreenBtn = document.getElementById("fullscreen-btn");
     const headSlot = document.getElementById("head-slot");
     const birthSlot = document.getElementById("birth-slot");
 
@@ -427,8 +462,36 @@
       themeBtn.textContent = isDark ? "Light Mode" : "Dark Mode";
     }
 
-    updateDisplay();
-    setInterval(updateDisplay, 200);
+	function syncFullScreenState() {
+		const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+		document.body.classList.toggle("is-fullscreen", isFull);
+		fullscreenBtn.textContent = isFull ? "Exit Full Screen" : "Full Screen";
+	}
+
+	function toggleFullScreen() {
+		const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+
+		if (!isFull) {
+			const el = document.documentElement;
+			if (el.requestFullscreen) {
+				el.requestFullscreen();
+			} else if (el.webkitRequestFullscreen) {
+				el.webkitRequestFullscreen();
+			}
+		} else {
+			if (document.exitFullscreen) {
+				document.exitFullscreen();
+			} else if (document.webkitExitFullscreen) {
+				document.webkitExitFullscreen();
+			}
+		}
+	}
+
+	document.addEventListener("fullscreenchange", syncFullScreenState);
+	document.addEventListener("webkitfullscreenchange", syncFullScreenState);
+	updateDisplay();
+	setInterval(updateDisplay, 200);
+
   </script>
 
 </body>
