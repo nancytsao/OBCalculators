@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>24-Hour Clock & Apgar Timer</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --birth-accent: #059669;
+      --birth-hover: #047857;
+      --disabled-bg: #cbd5e1;
+      --disabled-text: #94a3b8;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --birth-accent: #10b981;
+      --birth-hover: #34d399;
+      --disabled-bg: #334155;
+      --disabled-text: #64748b;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .container {
+      position: relative;
+      background: var(--card);
+      padding: 4.5rem 3.5rem 3rem;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      display: flex;
+      align-items: center;
+      gap: 3rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .top-bar {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .top-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .top-btn:hover {
+      background: var(--bg);
+    }
+
+    .top-btn.muted-active {
+      background: #ef4444;
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+
+    .display-section {
+      text-align: center;
+      min-width: 280px;
+    }
+
+    #mode-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+      font-weight: 600;
+    }
+
+    #main-display {
+      font-size: 4.5rem;
+      font-weight: bold;
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    #date {
+      font-size: 1rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+
+    .controls-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 190px;
+    }
+
+    .slot {
+      min-height: 3rem;
+      display: flex;
+      align-items: center;
+    }
+
+    button.action-btn {
+      width: 140px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 0.7rem 1.25rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      color: #ffffff;
+      transition: background 0.2s, opacity 0.2s;
+    }
+
+    #head-btn {
+      background: var(--accent);
+    }
+
+    #head-btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    #head-btn:disabled {
+      background: var(--disabled-bg);
+      color: var(--disabled-text);
+      cursor: not-allowed;
+    }
+
+    #birth-btn {
+      background: var(--birth-accent);
+    }
+
+    #birth-btn:hover {
+      background: var(--birth-hover);
+    }
+
+    .recorded-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 0.65rem 0.95rem;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .alert-banner {
+      margin-top: 0.5rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #ef4444;
+      min-height: 1.3em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="top-bar">
+      <button id="mute-btn" class="top-btn" onclick="toggleMute()">Mute</button>
+      <button id="reset-btn" class="top-btn" onclick="resetAll()">Reset</button>
+      <button id="theme-btn" class="top-btn" onclick="toggleTheme()">Dark Mode</button>
+    </div>
+
+    <div class="display-section">
+      <div id="mode-label">24-Hour Clock</div>
+      <div id="main-display">00:00:00</div>
+      <div id="date">Loading date...</div>
+      <div id="alert-banner" class="alert-banner"></div>
+    </div>
+
+    <div class="controls-section">
+      <div id="head-slot" class="slot">
+        <button id="head-btn" class="action-btn" onclick="handleHeadClick()">Head</button>
+      </div>
+      <div id="birth-slot" class="slot">
+        <button id="birth-btn" class="action-btn" onclick="handleBirthClick()">Birth</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const mainDisplay = document.getElementById("main-display");
+    const modeLabel = document.getElementById("mode-label");
+    const dateEl = document.getElementById("date");
+    const alertBanner = document.getElementById("alert-banner");
+    const themeBtn = document.getElementById("theme-btn");
+    const muteBtn = document.getElementById("mute-btn");
+    const headSlot = document.getElementById("head-slot");
+    const birthSlot = document.getElementById("birth-slot");
+
+    const ALERT_LABELS = {
+      1: "1 minute",
+      2: "2 minutes",
+      3: "3 minutes",
+      4: "4 minutes",
+      5: "5 minutes"
+    };
+
+    const FEMALE_VOICE_HINTS = [
+      "female", "samantha", "victoria", "karen", "moira", "tessa",
+      "zira", "hazel", "susan", "aria", "jenny", "ava", "emma",
+      "allison", "google us english", "google uk english female"
+    ];
+
+    let mode = "clock";
+    let stopwatchStart = 0;
+    let headPressed = false;
+    let birthPressed = false;
+    let isMuted = false;
+    let announcedMinutes = new Set();
+    let selectedFemaleVoice = null;
+
+    function loadFemaleVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) return;
+
+      const englishVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+      const pool = englishVoices.length ? englishVoices : voices;
+
+      selectedFemaleVoice = pool.find(voice => {
+        const name = voice.name.toLowerCase();
+        return FEMALE_VOICE_HINTS.some(hint => name.includes(hint));
+      }) || pool[0];
+    }
+
+    if ("speechSynthesis" in window) {
+      loadFemaleVoice();
+      window.speechSynthesis.onvoiceschanged = loadFemaleVoice;
+    }
+
+    function format24HourTime(dateObj) {
+      const hours = String(dateObj.getHours()).padStart(2, "0");
+      const minutes = String(dateObj.getMinutes()).padStart(2, "0");
+      const seconds = String(dateObj.getSeconds()).padStart(2, "0");
+      return `${hours}:${minutes}:${seconds}`;
+    }
+
+    function formatStopwatch(ms) {
+      const totalSeconds = Math.floor(ms / 1000);
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    }
+
+    function announceMinute(minuteNum) {
+      const label = ALERT_LABELS[minuteNum];
+      const phase = birthPressed ? "Birth" : "Head";
+      alertBanner.textContent = `${phase}: ${label}`;
+
+      if (!isMuted && "speechSynthesis" in window) {
+        if (!selectedFemaleVoice) loadFemaleVoice();
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(label);
+        if (selectedFemaleVoice) {
+          utterance.voice = selectedFemaleVoice;
+        }
+        utterance.pitch = 1.1;
+        utterance.rate = 1.0;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    function updateDisplay() {
+      const now = new Date();
+
+      dateEl.textContent = now.toLocaleDateString([], {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+
+      if (mode === "clock") {
+        mainDisplay.textContent = format24HourTime(now);
+      } else {
+        const elapsedMs = Date.now() - stopwatchStart;
+        mainDisplay.textContent = formatStopwatch(elapsedMs);
+
+        const elapsedMinutes = Math.floor(elapsedMs / 60000);
+        if (
+          (headPressed || birthPressed) &&
+          elapsedMinutes >= 1 &&
+          elapsedMinutes <= 5 &&
+          !announcedMinutes.has(elapsedMinutes)
+        ) {
+          announcedMinutes.add(elapsedMinutes);
+          announceMinute(elapsedMinutes);
+        }
+      }
+    }
+
+    function unlockSpeech() {
+      if (!isMuted && "speechSynthesis" in window) {
+        if (!selectedFemaleVoice) loadFemaleVoice();
+        const primer = new SpeechSynthesisUtterance("");
+        if (selectedFemaleVoice) {
+          primer.voice = selectedFemaleVoice;
+        }
+        window.speechSynthesis.speak(primer);
+      }
+    }
+
+    function handleHeadClick() {
+      if (headPressed || birthPressed) return;
+      unlockSpeech();
+
+      const now = new Date();
+      headPressed = true;
+      mode = "stopwatch";
+      stopwatchStart = Date.now();
+      announcedMinutes.clear();
+      alertBanner.textContent = "";
+
+      modeLabel.textContent = "Elapsed Since Head";
+      headSlot.innerHTML = `<div class="recorded-text">Head at ${format24HourTime(now)}</div>`;
+      updateDisplay();
+    }
+
+    function handleBirthClick() {
+      if (birthPressed) return;
+      unlockSpeech();
+
+      const now = new Date();
+      birthPressed = true;
+
+      if (!headPressed) {
+        const headBtn = document.getElementById("head-btn");
+        if (headBtn) {
+          headBtn.disabled = true;
+        }
+      }
+
+      mode = "stopwatch";
+      stopwatchStart = Date.now();
+      announcedMinutes.clear();
+      alertBanner.textContent = "";
+
+      modeLabel.textContent = "Apgar Timer";
+      birthSlot.innerHTML = `<div class="recorded-text">Birth at ${format24HourTime(now)}</div>`;
+      updateDisplay();
+    }
+
+    function resetAll() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      mode = "clock";
+      stopwatchStart = 0;
+      headPressed = false;
+      birthPressed = false;
+      announcedMinutes.clear();
+
+      modeLabel.textContent = "24-Hour Clock";
+      alertBanner.textContent = "";
+      headSlot.innerHTML = `<button id="head-btn" class="action-btn" onclick="handleHeadClick()">Head</button>`;
+      birthSlot.innerHTML = `<button id="birth-btn" class="action-btn" onclick="handleBirthClick()">Birth</button>`;
+      updateDisplay();
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      muteBtn.textContent = isMuted ? "Unmute" : "Mute";
+      muteBtn.classList.toggle("muted-active", isMuted);
+
+      if (isMuted && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      const isDark = document.body.classList.contains("dark");
+      themeBtn.textContent = isDark ? "Light Mode" : "Dark Mode";
+    }
+
+    updateDisplay();
+    setInterval(updateDisplay, 200);
+  </script>
+
+</body>
+</html>
