@@ -11,6 +11,8 @@
       --text: #0f172a;
       --muted: #64748b;
       --border: #cbd5e1;
+      --active-bg: #2563eb;
+      --active-text: #ffffff;
     }
 
     body.dark {
@@ -19,6 +21,8 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: #334155;
+      --active-bg: #3b82f6;
+      --active-text: #ffffff;
     }
 
     * {
@@ -78,7 +82,10 @@
       left: 50%;
       transform: translateX(-50%);
       display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       gap: 0.5rem;
+      width: calc(100% - 1.5rem);
       z-index: 10;
     }
 
@@ -91,11 +98,17 @@
       font-size: 0.85rem;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.2s, border-color 0.2s;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
     }
 
     .top-btn:hover {
       background: var(--bg);
+    }
+
+    .top-btn.awake-active {
+      background: var(--active-bg);
+      border-color: var(--active-bg);
+      color: var(--active-text);
     }
 
     .time-wrapper {
@@ -129,6 +142,7 @@
 
   <div class="clock-card">
     <div class="top-bar">
+      <button id="awake-btn" class="top-btn" onclick="toggleWakeLock()">Keep Awake: Off</button>
       <button id="theme-btn" class="top-btn" onclick="toggleTheme()">Dark Mode</button>
       <button id="fullscreen-btn" class="top-btn" onclick="toggleFullScreen()">Full Screen</button>
     </div>
@@ -143,8 +157,12 @@
     const hmEl = document.getElementById("hours-minutes");
     const secEl = document.getElementById("seconds");
     const dateEl = document.getElementById("date");
+    const awakeBtn = document.getElementById("awake-btn");
     const themeBtn = document.getElementById("theme-btn");
     const fullscreenBtn = document.getElementById("fullscreen-btn");
+
+    let wakeLock = null;
+    let keepAwakeWanted = false;
 
     function updateClock() {
       const now = new Date();
@@ -162,6 +180,54 @@
         day: "numeric"
       });
     }
+
+    async function requestWakeLock() {
+      if (!("wakeLock" in navigator)) {
+        awakeBtn.textContent = "Keep Awake: Unsupported";
+        awakeBtn.disabled = true;
+        return;
+      }
+
+      try {
+        wakeLock = await navigator.wakeLock.request("screen");
+        awakeBtn.textContent = "Keep Awake: On";
+        awakeBtn.classList.add("awake-active");
+
+        wakeLock.addEventListener("release", () => {
+          wakeLock = null;
+          if (!keepAwakeWanted) {
+            awakeBtn.textContent = "Keep Awake: Off";
+            awakeBtn.classList.remove("awake-active");
+          }
+        });
+      } catch (err) {
+        keepAwakeWanted = false;
+        awakeBtn.textContent = "Keep Awake: Off";
+        awakeBtn.classList.remove("awake-active");
+      }
+    }
+
+    async function toggleWakeLock() {
+      if (!keepAwakeWanted) {
+        keepAwakeWanted = true;
+        await requestWakeLock();
+      } else {
+        keepAwakeWanted = false;
+        if (wakeLock !== null) {
+          await wakeLock.release();
+          wakeLock = null;
+        }
+        awakeBtn.textContent = "Keep Awake: Off";
+        awakeBtn.classList.remove("awake-active");
+      }
+    }
+
+    // Automatically re-enable wake lock when returning to this browser tab
+    document.addEventListener("visibilitychange", async () => {
+      if (keepAwakeWanted && document.visibilityState === "visible") {
+        await requestWakeLock();
+      }
+    });
 
     function toggleTheme() {
       document.body.classList.toggle("dark");
