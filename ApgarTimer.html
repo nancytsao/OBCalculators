@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>24-Hour Clock & Apgar Timer</title>
   <style>
     :root {
@@ -32,15 +33,19 @@
       --disabled-text: #64748b;
     }
 
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: system-ui, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
+      min-height: 100dvh;
       margin: 0;
-      padding: 1.5rem;
-      box-sizing: border-box;
+      padding: 1rem;
       background: var(--bg);
       color: var(--text);
       transition: background 0.25s, color 0.25s;
@@ -49,14 +54,16 @@
     .container {
       position: relative;
       background: var(--card);
-      padding: 4.5rem 3.5rem 3.25rem;
+      padding: 4.25rem 2rem 2.5rem;
       border-radius: 20px;
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 3rem;
-      flex-wrap: wrap;
       justify-content: center;
+      gap: 1.75rem;
+      width: 100%;
+      max-width: 680px;
       transition: all 0.25s ease;
     }
 
@@ -69,48 +76,51 @@
     body.is-fullscreen .container {
       width: 100vw;
       height: 100vh;
+      height: 100dvh;
       max-width: none;
       border-radius: 0;
       box-shadow: none;
-      padding: 4rem 3rem 2rem;
-      box-sizing: border-box;
-      gap: 4.5rem;
+      padding: 4.5rem 1.25rem 2rem;
+      gap: clamp(1.5rem, 4vh, 3rem);
     }
 
     body.is-fullscreen #main-display {
-      font-size: clamp(6.5rem, 16vw, 13rem);
+      font-size: clamp(4rem, 15vw, 13rem);
     }
 
     body.is-fullscreen button.action-btn {
-      width: 170px;
-      font-size: 1.25rem;
-      padding: 0.9rem 1.5rem;
+      min-width: 145px;
+      font-size: clamp(1.05rem, 2.5vw, 1.3rem);
+      padding: 0.85rem 1.4rem;
     }
 
     body.is-fullscreen .recorded-text {
-      font-size: 1.25rem;
-      padding: 0.85rem 1.15rem;
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      padding: 0.8rem 1.1rem;
     }
 
     .top-bar {
       position: absolute;
-      top: 1.1rem;
+      top: 1rem;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.45rem;
+      width: calc(100% - 1.5rem);
       z-index: 10;
-      white-space: nowrap;
     }
 
     .top-btn {
       background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 0.35rem 0.8rem;
+      padding: 0.35rem 0.75rem;
       border-radius: 6px;
       font-size: 0.85rem;
       cursor: pointer;
+      white-space: nowrap;
       transition: background 0.2s, border-color 0.2s;
     }
 
@@ -126,11 +136,11 @@
 
     .display-section {
       text-align: center;
-      min-width: 380px;
+      width: 100%;
     }
 
     #mode-label {
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       text-transform: uppercase;
       letter-spacing: 2px;
       color: var(--muted);
@@ -142,9 +152,9 @@
       display: inline-flex;
       align-items: baseline;
       justify-content: center;
-      font-size: clamp(4.75rem, 11vw, 7.5rem);
+      font-size: clamp(3.75rem, 13vw, 7.5rem);
       font-weight: bold;
-      letter-spacing: 3px;
+      letter-spacing: 2px;
       font-variant-numeric: tabular-nums;
       line-height: 1.05;
     }
@@ -158,29 +168,33 @@
     }
 
     #date {
-      font-size: 1.1rem;
+      font-size: clamp(0.95rem, 2.5vw, 1.1rem);
       color: var(--muted);
-      margin-top: 0.65rem;
+      margin-top: 0.6rem;
     }
 
     .controls-section {
       display: flex;
-      flex-direction: column;
-      gap: 1.1rem;
-      min-width: 190px;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+      flex-wrap: wrap;
     }
 
     .slot {
       min-height: 3.1rem;
       display: flex;
       align-items: center;
+      justify-content: center;
     }
 
     button.action-btn {
       width: 140px;
       font-size: 1.05rem;
       font-weight: 600;
-      padding: 0.7rem 1.25rem;
+      padding: 0.75rem 1.25rem;
       border: none;
       border-radius: 8px;
       cursor: pointer;
@@ -211,9 +225,9 @@
     }
 
     .recorded-text {
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 600;
-      padding: 0.65rem 0.95rem;
+      padding: 0.7rem 0.95rem;
       border-radius: 8px;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -227,6 +241,44 @@
       font-weight: 600;
       color: #ef4444;
       min-height: 1.3em;
+    }
+
+    /* Small phone adjustments */
+    @media (max-width: 480px) {
+      .container {
+        padding: 5rem 1rem 2rem;
+        gap: 1.35rem;
+      }
+
+      body.is-fullscreen .container {
+        padding: 5rem 0.85rem 1.5rem;
+      }
+
+      .top-btn {
+        padding: 0.3rem 0.55rem;
+        font-size: 0.78rem;
+      }
+
+      .controls-section {
+        gap: 0.75rem;
+      }
+
+      .slot {
+        flex: 1 1 0;
+        min-width: 130px;
+      }
+
+      button.action-btn {
+        width: 100%;
+        padding: 0.75rem 0.75rem;
+      }
+
+      .recorded-text {
+        width: 100%;
+        text-align: center;
+        font-size: 0.9rem;
+        padding: 0.65rem 0.5rem;
+      }
     }
   </style>
 </head>
