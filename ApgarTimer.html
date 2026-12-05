@@ -54,7 +54,7 @@
     .container {
       position: relative;
       background: var(--card);
-      padding: 4.25rem 2rem 2.5rem;
+      padding: 4.5rem 2rem 2.5rem;
       border-radius: 20px;
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
       display: flex;
@@ -80,7 +80,7 @@
       max-width: none;
       border-radius: 0;
       box-shadow: none;
-      padding: 4.5rem 1.25rem 2rem;
+      padding: 4.75rem 1.25rem 2rem;
       gap: clamp(1.5rem, 4vh, 3rem);
     }
 
@@ -121,7 +121,7 @@
       font-size: 0.85rem;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.2s, border-color 0.2s;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
     }
 
     .top-btn:hover {
@@ -131,6 +131,12 @@
     .top-btn.muted-active {
       background: #ef4444;
       border-color: #ef4444;
+      color: #ffffff;
+    }
+
+    .top-btn.awake-active {
+      background: var(--accent);
+      border-color: var(--accent);
       color: #ffffff;
     }
 
@@ -244,14 +250,14 @@
     }
 
     /* Small phone adjustments */
-    @media (max-width: 480px) {
+    @media (max-width: 540px) {
       .container {
-        padding: 5rem 1rem 2rem;
+        padding: 5.75rem 1rem 2rem;
         gap: 1.35rem;
       }
 
       body.is-fullscreen .container {
-        padding: 5rem 0.85rem 1.5rem;
+        padding: 5.75rem 0.85rem 1.5rem;
       }
 
       .top-btn {
@@ -286,6 +292,7 @@
 
   <div class="container">
     <div class="top-bar">
+      <button id="awake-btn" class="top-btn" onclick="toggleWakeLock()">Keep Awake: Off</button>
       <button id="mute-btn" class="top-btn" onclick="toggleMute()">Mute</button>
       <button id="reset-btn" class="top-btn" onclick="resetAll()">Reset</button>
       <button id="theme-btn" class="top-btn" onclick="toggleTheme()">Dark Mode</button>
@@ -314,6 +321,7 @@
     const modeLabel = document.getElementById("mode-label");
     const dateEl = document.getElementById("date");
     const alertBanner = document.getElementById("alert-banner");
+    const awakeBtn = document.getElementById("awake-btn");
     const themeBtn = document.getElementById("theme-btn");
     const muteBtn = document.getElementById("mute-btn");
     const fullscreenBtn = document.getElementById("fullscreen-btn");
@@ -341,6 +349,8 @@
     let isMuted = false;
     let announcedMinutes = new Set();
     let selectedFemaleVoice = null;
+    let wakeLock = null;
+    let keepAwakeWanted = false;
 
     function loadFemaleVoice() {
       if (!("speechSynthesis" in window)) return;
@@ -513,6 +523,60 @@
       const isDark = document.body.classList.contains("dark");
       themeBtn.textContent = isDark ? "Light Mode" : "Dark Mode";
     }
+
+	async function requestWakeLock() {
+		if (!("wakeLock" in navigator)) {
+			awakeBtn.textContent = "Keep Awake: Unsupported";
+			awakeBtn.disabled = true;
+			return;
+		}
+
+		try {
+			wakeLock = await navigator.wakeLock.request("screen");
+			awakeBtn.textContent = "Keep Awake: On";
+			awakeBtn.classList.add("awake-active");
+
+			wakeLock.addEventListener(
+				"release", () => {
+					wakeLock = null;
+
+					if (!keepAwakeWanted) {
+						awakeBtn.textContent = "Keep Awake: Off";
+						awakeBtn.classList.remove("awake-active");
+					}
+				}
+			);
+
+		} catch (err) {
+			keepAwakeWanted = false;
+			awakeBtn.textContent = "Keep Awake: Off";
+			awakeBtn.classList.remove("awake-active");
+		}
+	}
+
+	async function toggleWakeLock() {
+		if (!keepAwakeWanted) {
+			keepAwakeWanted = true;
+			await requestWakeLock();
+		} else {
+			keepAwakeWanted = false;
+			if (wakeLock !== null) {
+				await wakeLock.release();
+				wakeLock = null;
+			}
+			awakeBtn.textContent = "Keep Awake: Off";
+			awakeBtn.classList.remove("awake-active");
+		}
+	}
+
+	document.addEventListener(
+		"visibilitychange", async () => {
+			if (keepAwakeWanted && document.visibilityState === "visible") {
+				await requestWakeLock();
+			}
+		}
+	);
+
 
 	function syncFullScreenState() {
 		const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
