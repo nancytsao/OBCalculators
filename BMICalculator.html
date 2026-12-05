@@ -38,127 +38,118 @@
         }
     </style>
 </head>
-<body class="bg-gradient-to-br from-slate-100 via-slate-100 to-blue-50/70 text-slate-800 font-sans min-h-screen flex items-center justify-center p-4 sm:p-6">
+<body class="bg-gradient-to-br from-slate-100 via-slate-100 to-blue-50/70 text-slate-800 font-sans text-sm min-h-screen flex items-center justify-center p-3 sm:p-5">
 
     <!-- Main Calculator Card -->
-    <main class="w-full max-w-lg bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/80 p-6 sm:p-8">
-        <header class="mb-6 border-b border-slate-100 pb-5 flex items-start justify-between gap-4">
+    <main class="w-full max-w-md bg-white rounded-2xl shadow-xl shadow-slate-200/70 border border-slate-200/80 p-4 sm:p-6">
+        <header class="mb-4 border-b border-slate-100 pb-3.5 flex items-start justify-between gap-3">
             <div>
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100 mb-2">
-                    <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-                    Health &amp; Wellness
-                </div>
-                <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">BMI Calculator</h1>
-                <p class="text-sm text-slate-500 mt-1">Type in metric or imperial—the other unit converts automatically.</p>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">BMI Calculator</h1>
             </div>
             <!-- Minimalist Scale Icon -->
-            <div class="w-11 h-11 rounded-2xl bg-blue-600/10 text-blue-600 flex items-center justify-center shrink-0" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <div class="w-9 h-9 rounded-xl bg-blue-600/10 text-blue-600 flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
                 </svg>
             </div>
         </header>
 
-        <form id="bmiForm" class="space-y-5" novalidate>
-            
+        <form id="bmiForm" class="space-y-3.5" novalidate>
+
             <!-- WEIGHT SECTION -->
-            <div class="p-4 rounded-2xl bg-slate-50/70 border border-slate-200/70 space-y-3">
+            <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-2.5">
                 <!-- Line 1: Label 'Weight: ' + kg input + 'kg' -->
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <label for="weightKg" class="w-20 font-semibold text-slate-800 text-base shrink-0">Weight: </label>
-                    <input 
-                        type="text" 
-                        id="weightKg" 
+                <div class="flex flex-wrap items-center gap-2">
+                    <label for="weightKg" class="w-16 font-semibold text-slate-800 text-sm shrink-0">Weight: </label>
+                    <input
+                        type="text"
+                        id="weightKg"
                         placeholder="e.g. 70"
                         inputmode="decimal"
                         autocomplete="off"
                         aria-label="Weight in kilograms"
-                        class="w-32 sm:w-36 px-3.5 py-2 text-base bg-white border border-slate-300 rounded-xl shadow-2xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all disabled:bg-slate-200/80 disabled:text-slate-600 disabled:font-medium disabled:border-slate-300/80 disabled:cursor-not-allowed"
+                        class="w-28 sm:w-32 px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-lg shadow-2xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all disabled:bg-slate-200/80 disabled:text-slate-600 disabled:font-medium disabled:border-slate-300/80 disabled:cursor-not-allowed"
                     >
-                    <span class="text-slate-600 font-medium text-base">kg</span>
-                    <span id="weightKgAutoTag" class="hidden text-xs font-medium text-slate-500 bg-slate-200/80 px-2 py-0.5 rounded-md">Auto-converted</span>
+                    <span class="text-slate-600 font-medium text-sm">kg</span>
                 </div>
 
                 <!-- Line 2: No label + pounds input + 'pounds' -->
-                <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
                     <!-- Spacer matching label width on larger screens for clean visual alignment while keeping no label -->
-                    <span class="hidden sm:inline-block w-20 shrink-0" aria-hidden="true"></span>
-                    <input 
-                        type="text" 
-                        id="weightLbs" 
+                    <span class="inline-block w-16 shrink-0" aria-hidden="true"></span>
+                    <input
+                        type="text"
+                        id="weightLbs"
                         placeholder="e.g. 154.3"
                         inputmode="decimal"
                         autocomplete="off"
                         aria-label="Weight in pounds"
-                        class="w-32 sm:w-36 px-3.5 py-2 text-base bg-white border border-slate-300 rounded-xl shadow-2xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all disabled:bg-slate-200/80 disabled:text-slate-600 disabled:font-medium disabled:border-slate-300/80 disabled:cursor-not-allowed"
+                        class="w-28 sm:w-32 px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-lg shadow-2xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all disabled:bg-slate-200/80 disabled:text-slate-600 disabled:font-medium disabled:border-slate-300/80 disabled:cursor-not-allowed"
                     >
-                    <span class="text-slate-600 font-medium text-base">pounds</span>
-                    <span id="weightLbsAutoTag" class="hidden text-xs font-medium text-slate-500 bg-slate-200/80 px-2 py-0.5 rounded-md">Auto-converted</span>
+                    <span class="text-slate-600 font-medium text-sm">pounds</span>
                 </div>
             </div>
 
             <!-- HEIGHT SECTION -->
-            <div class="p-4 rounded-2xl bg-slate-50/70 border border-slate-200/70 space-y-3">
+            <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-2.5">
                 <!-- Line 1: Label 'Height: ' + cm input + 'cm' -->
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <label for="heightCm" class="w-20 font-semibold text-slate-800 text-base shrink-0">Height: </label>
-                    <input 
-                        type="text" 
-                        id="heightCm" 
+                <div class="flex flex-wrap items-center gap-2">
+                    <label for="heightCm" class="w-16 font-semibold text-slate-800 text-sm shrink-0">Height: </label>
+                    <input
+                        type="text"
+                        id="heightCm"
                         placeholder="e.g. 175"
                         inputmode="decimal"
                         autocomplete="off"
                         aria-label="Height in centimeters"
-                        class="w-32 sm:w-36 px-3.5 py-2 text-base bg-white border border-slate-300 rounded-xl shadow-2xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all disabled:bg-slate-200/80 disabled:text-slate-600 disabled:font-medium disabled:border-slate-300/80 disabled:cursor-not-allowed"
+                        class="w-28 sm:w-32 px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-lg shadow-2xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all disabled:bg-slate-200/80 disabled:text-slate-600 disabled:font-medium disabled:border-slate-300/80 disabled:cursor-not-allowed"
                     >
-                    <span class="text-slate-600 font-medium text-base">cm</span>
-                    <span id="heightCmAutoTag" class="hidden text-xs font-medium text-slate-500 bg-slate-200/80 px-2 py-0.5 rounded-md">Auto-converted</span>
+                    <span class="text-slate-600 font-medium text-sm">cm</span>
                 </div>
 
                 <!-- Line 2: No label + feet input + 'feet' + inches input + 'inches' -->
-                <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
                     <!-- Spacer matching label width on larger screens for clean visual alignment while keeping no label -->
-                    <span class="hidden sm:inline-block w-20 shrink-0" aria-hidden="true"></span>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <input 
-                            type="text" 
-                            id="heightFeet" 
+                    <span class="hidden sm:inline-block w-16 shrink-0" aria-hidden="true"></span>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <input
+                            type="text"
+                            id="heightFeet"
                             placeholder="5"
                             inputmode="decimal"
                             autocomplete="off"
                             aria-label="Height in feet"
-                            class="w-20 sm:w-22 px-3 py-2 text-base bg-white border border-slate-300 rounded-xl shadow-2xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all disabled:bg-slate-200/80 disabled:text-slate-600 disabled:font-medium disabled:border-slate-300/80 disabled:cursor-not-allowed"
+                            class="w-16 sm:w-18 px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-lg shadow-2xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all disabled:bg-slate-200/80 disabled:text-slate-600 disabled:font-medium disabled:border-slate-300/80 disabled:cursor-not-allowed"
                         >
-                        <span class="text-slate-600 font-medium text-base mr-1">feet</span>
+                        <span class="text-slate-600 font-medium text-sm mr-1">feet</span>
 
-                        <input 
-                            type="text" 
-                            id="heightInches" 
+                        <input
+                            type="text"
+                            id="heightInches"
                             placeholder="9"
                             inputmode="decimal"
                             autocomplete="off"
                             aria-label="Height in inches"
-                            class="w-20 sm:w-22 px-3 py-2 text-base bg-white border border-slate-300 rounded-xl shadow-2xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all disabled:bg-slate-200/80 disabled:text-slate-600 disabled:font-medium disabled:border-slate-300/80 disabled:cursor-not-allowed"
+                            class="w-16 sm:w-18 px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-lg shadow-2xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-all disabled:bg-slate-200/80 disabled:text-slate-600 disabled:font-medium disabled:border-slate-300/80 disabled:cursor-not-allowed"
                         >
-                        <span class="text-slate-600 font-medium text-base">inches</span>
-                        <span id="heightImperialAutoTag" class="hidden text-xs font-medium text-slate-500 bg-slate-200/80 px-2 py-0.5 rounded-md">Auto-converted</span>
+                        <span class="text-slate-600 font-medium text-sm">inches</span>
                     </div>
                 </div>
             </div>
 
             <!-- ACTION BUTTONS -->
-            <div class="pt-1 flex flex-wrap items-center gap-3">
-                <button 
-                    type="button" 
+            <div class="pt-0.5 flex flex-wrap items-center gap-2.5">
+                <button
+                    type="button"
                     id="resetBtn"
-                    class="px-5 py-2.5 rounded-xl font-medium text-slate-700 bg-white hover:bg-slate-100 active:bg-slate-200 border border-slate-300 shadow-2xs transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-400"
+                    class="px-4 py-2 text-sm rounded-lg font-medium text-slate-700 bg-white hover:bg-slate-100 active:bg-slate-200 border border-slate-300 shadow-2xs transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-slate-400"
                 >
                     Reset
                 </button>
-                <button 
-                    type="submit" 
+                <button
+                    type="submit"
                     id="calculateBtn"
-                    class="flex-1 sm:flex-initial px-7 py-2.5 rounded-xl font-semibold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 shadow-md shadow-blue-600/20 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                    class="flex-1 sm:flex-initial px-5 py-2 text-sm rounded-lg font-semibold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 shadow-md shadow-blue-600/20 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                 >
                     Calculate BMI
                 </button>
@@ -166,38 +157,38 @@
         </form>
 
         <!-- INLINE VALIDATION / MESSAGE BOX (Never uses alert) -->
-        <div id="messageBox" role="alert" class="hidden mt-5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-medium flex items-center gap-2.5 animate-reveal">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-600 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+        <div id="messageBox" role="alert" class="hidden mt-4 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium flex items-center gap-2 animate-reveal">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-600 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                 <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
             </svg>
             <span id="messageText"></span>
         </div>
 
         <!-- RESULTS DISPLAY -->
-        <section id="resultsSection" aria-live="polite" class="hidden mt-6 pt-6 border-t border-slate-200 space-y-5 animate-reveal">
+        <section id="resultsSection" aria-live="polite" class="hidden mt-4 pt-4 border-t border-slate-200 space-y-3.5 animate-reveal">
             <div class="flex items-center justify-between">
-                <h2 class="text-lg font-bold text-slate-900">Your Results</h2>
-                <span class="text-xs text-slate-400">Standard Adult WHO Scale</span>
+                <h2 class="text-base font-bold text-slate-900">Your Results</h2>
+                <span class="text-[11px] text-slate-400">Standard Adult WHO Scale</span>
             </div>
-            
+
             <!-- BMI Highlight Card + Visual Spectrum Gauge -->
-            <div class="p-5 rounded-2xl bg-gradient-to-br from-slate-50 to-blue-50/60 border border-slate-200/90 space-y-5">
-                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="p-3.5 rounded-xl bg-gradient-to-br from-slate-50 to-blue-50/60 border border-slate-200/90 space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <span class="text-xs uppercase tracking-wider font-semibold text-slate-500">Calculated BMI</span>
-                        <div class="flex items-baseline gap-2 mt-0.5">
-                            <span id="bmiValueDisplay" class="text-4xl font-extrabold text-slate-900 tracking-tight">--</span>
-                            <span class="text-sm font-medium text-slate-500">kg/m²</span>
+                        <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-500">Calculated BMI</span>
+                        <div class="flex items-baseline gap-1.5 mt-0.5">
+                            <span id="bmiValueDisplay" class="text-3xl font-extrabold text-slate-900 tracking-tight">--</span>
+                            <span class="text-xs font-medium text-slate-500">kg/m²</span>
                         </div>
                     </div>
-                    <div id="bmiCategoryBadge" class="inline-flex items-center self-start sm:self-center px-3.5 py-1.5 rounded-full text-sm font-semibold border shadow-2xs">
+                    <div id="bmiCategoryBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border shadow-2xs">
                         --
                     </div>
                 </div>
 
                 <!-- Visual BMI Scale Gauge -->
-                <div class="space-y-2 pt-1">
-                    <div class="relative h-3 w-full rounded-full overflow-hidden flex shadow-inner bg-slate-200">
+                <div class="space-y-1.5 pt-0.5">
+                    <div class="relative h-2.5 w-full rounded-full overflow-hidden flex shadow-inner bg-slate-200">
                         <!-- Underweight (< 18.5): 0% to 17.5% -->
                         <div class="h-full bg-sky-400" style="width: 17.5%;" title="Underweight (< 18.5)"></div>
                         <!-- Normal (18.5 - 24.9): 17.5% to 50% -->
@@ -207,13 +198,13 @@
                         <!-- Obesity (30.0+): 75% to 100% -->
                         <div class="h-full bg-rose-400" style="width: 25%;" title="Obesity (30.0+)"></div>
                     </div>
-                    
+
                     <!-- Indicator Pointer Track -->
-                    <div class="relative h-4 w-full">
-                        <div id="bmiMarker" class="absolute -top-3.5 -translate-x-1/2 transition-all duration-500 ease-out flex flex-col items-center" style="left: 0%;">
-                            <div class="w-4 h-4 rounded-full bg-slate-900 border-2 border-white shadow-md"></div>
+                    <div class="relative h-3.5 w-full">
+                        <div id="bmiMarker" class="absolute -top-3 -translate-x-1/2 transition-all duration-500 ease-out flex flex-col items-center" style="left: 0%;">
+                            <div class="w-3.5 h-3.5 rounded-full bg-slate-900 border-2 border-white shadow-md"></div>
                         </div>
-                        <div class="flex justify-between text-[11px] font-medium text-slate-500 pt-1">
+                        <div class="flex justify-between text-[10px] font-medium text-slate-500 pt-1">
                             <span>15</span>
                             <span class="pl-2">18.5</span>
                             <span class="pl-3">25</span>
@@ -224,7 +215,7 @@
                 </div>
 
                 <!-- Helpful Healthy Range Note -->
-                <p id="healthyRangeNote" class="text-xs text-slate-600 bg-white/80 rounded-xl p-3 border border-slate-200/70 leading-relaxed"></p>
+                <p id="healthyRangeNote" class="text-[11px] text-slate-600 bg-white/80 rounded-lg p-2.5 border border-slate-200/70 leading-relaxed"></p>
             </div>
         </section>
     </main>
@@ -237,12 +228,6 @@
             const heightCmInput = document.getElementById('heightCm');
             const heightFeetInput = document.getElementById('heightFeet');
             const heightInchesInput = document.getElementById('heightInches');
-
-            // Auto-converted Badges
-            const weightKgAutoTag = document.getElementById('weightKgAutoTag');
-            const weightLbsAutoTag = document.getElementById('weightLbsAutoTag');
-            const heightCmAutoTag = document.getElementById('heightCmAutoTag');
-            const heightImperialAutoTag = document.getElementById('heightImperialAutoTag');
 
             // Controls & Output Elements
             const bmiForm = document.getElementById('bmiForm');
@@ -293,8 +278,6 @@
                     const rawKg = weightKgInput.value;
                     if (rawKg.length > 0) {
                         weightLbsInput.disabled = true;
-                        weightLbsAutoTag.classList.remove('hidden');
-                        weightKgAutoTag.classList.add('hidden');
                         const parsedKg = parseFloat(rawKg);
                         if (!isNaN(parsedKg)) {
                             weightLbsInput.value = formatNumber(parsedKg * KG_TO_LBS, 2);
@@ -304,14 +287,11 @@
                     } else {
                         weightLbsInput.disabled = false;
                         weightLbsInput.value = '';
-                        weightLbsAutoTag.classList.add('hidden');
                     }
                 } else if (source === 'lbs') {
                     const rawLbs = weightLbsInput.value;
                     if (rawLbs.length > 0) {
                         weightKgInput.disabled = true;
-                        weightKgAutoTag.classList.remove('hidden');
-                        weightLbsAutoTag.classList.add('hidden');
                         const parsedLbs = parseFloat(rawLbs);
                         if (!isNaN(parsedLbs)) {
                             weightKgInput.value = formatNumber(parsedLbs / KG_TO_LBS, 2);
@@ -321,7 +301,6 @@
                     } else {
                         weightKgInput.disabled = false;
                         weightKgInput.value = '';
-                        weightKgAutoTag.classList.add('hidden');
                     }
                 }
             }
@@ -336,8 +315,6 @@
                     if (rawCm.length > 0) {
                         heightFeetInput.disabled = true;
                         heightInchesInput.disabled = true;
-                        heightImperialAutoTag.classList.remove('hidden');
-                        heightCmAutoTag.classList.add('hidden');
                         const parsedCm = parseFloat(rawCm);
                         if (!isNaN(parsedCm)) {
                             const totalInches = parsedCm / INCH_TO_CM;
@@ -360,7 +337,6 @@
                         heightInchesInput.disabled = false;
                         heightFeetInput.value = '';
                         heightInchesInput.value = '';
-                        heightImperialAutoTag.classList.add('hidden');
                     }
                 } else if (source === 'imperial') {
                     const rawFeet = heightFeetInput.value;
@@ -369,8 +345,6 @@
 
                     if (hasImperial) {
                         heightCmInput.disabled = true;
-                        heightCmAutoTag.classList.remove('hidden');
-                        heightImperialAutoTag.classList.add('hidden');
                         const parsedFeet = rawFeet === '' ? 0 : parseFloat(rawFeet);
                         const parsedInches = rawInches === '' ? 0 : parseFloat(rawInches);
 
@@ -388,7 +362,6 @@
                     } else {
                         heightCmInput.disabled = false;
                         heightCmInput.value = '';
-                        heightCmAutoTag.classList.add('hidden');
                     }
                 }
             }
@@ -489,10 +462,6 @@
                     input.disabled = false;
                 });
 
-                [weightKgAutoTag, weightLbsAutoTag, heightCmAutoTag, heightImperialAutoTag].forEach(tag => {
-                    tag.classList.add('hidden');
-                });
-
                 hideMessage();
                 resultsSection.classList.add('hidden');
                 weightKgInput.focus();
@@ -570,7 +539,7 @@
                 // 4. Populate Results
                 bmiValueDisplay.textContent = bmi.toFixed(1);
                 bmiCategoryBadge.textContent = category.label;
-                bmiCategoryBadge.className = `inline-flex items-center self-start sm:self-center px-3.5 py-1.5 rounded-full text-sm font-semibold border shadow-2xs ${category.classes}`;
+                bmiCategoryBadge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border shadow-2xs ${category.classes}`;
                 bmiMarker.style.left = `${getGaugePercentage(bmi)}%`;
 
                 healthyRangeNote.innerHTML = `For your height, a normal BMI (18.5–24.9) corresponds to a weight between <strong>${minHealthyKg.toFixed(1)} kg</strong> and <strong>${maxHealthyKg.toFixed(1)} kg</strong> (${Math.round(minHealthyLbs)}–${Math.round(maxHealthyLbs)} lbs).`;
