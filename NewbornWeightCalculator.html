@@ -46,12 +46,12 @@
         <!-- Calculator Form -->
         <form id="weight-form" novalidate class="space-y-5">
 
-            <!-- SECTION 1: Birth Details -->
+            <!-- SECTION: Birth Details -->
             <section aria-labelledby="section-birth-heading" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 transition hover:border-teal-200">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
                     <h2 id="section-birth-heading" class="text-sm font-semibold uppercase tracking-wider text-teal-700 flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-teal-500"></span>
-                        1. Birth Details
+                        Birth Details
                     </h2>
                     <span class="text-xs font-medium text-slate-400">Baseline</span>
                 </div>
@@ -93,14 +93,14 @@
                 </div>
             </section>
 
-            <!-- SECTION 2: Previous Weight Details -->
+            <!-- SECTION: Previous Weight Details -->
             <section aria-labelledby="section-prev-heading" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 transition hover:border-sky-200">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
                     <h2 id="section-prev-heading" class="text-sm font-semibold uppercase tracking-wider text-sky-700 flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-                        2. Previous Weight
+                        Previous Weight
                     </h2>
-                    <span class="text-xs font-medium text-slate-400">Optional Interval</span>
+                    <span class="text-xs font-medium text-slate-400">Optional</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
@@ -140,12 +140,12 @@
                 </div>
             </section>
 
-            <!-- SECTION 3: Current Weight Details -->
+            <!-- SECTION: Current Weight Details -->
             <section aria-labelledby="section-today-heading" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 transition hover:border-indigo-200">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
                     <h2 id="section-today-heading" class="text-sm font-semibold uppercase tracking-wider text-indigo-700 flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-                        3. Current Weight
+                        Current Weight
                     </h2>
                     <span class="text-xs font-medium text-slate-400">Latest</span>
                 </div>
@@ -211,7 +211,7 @@
             <div class="bg-white rounded-2xl border border-teal-200 shadow-md overflow-hidden">
                 <!-- Results Header -->
                 <div class="bg-teal-50/80 border-b border-teal-100 px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2">
-                    <h3 class="text-base font-bold text-slate-900">Weight Assessment Summary</h3>
+                    <h3 class="text-base font-bold text-slate-900">Assessment</h3>
                     <span id="baby-age-badge" class="hidden inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800">
                         Age: -- days
                     </span>
@@ -220,11 +220,10 @@
                 <!-- Primary Result: Change from Birth Weight -->
                 <div class="p-5 sm:p-6 space-y-6">
                     <div id="birth-result-container">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Change Since Birth</p>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-sky-600 mb-2">Percentage Change Since Birth</p>
                         <div class="grid grid-cols-1 gap-4">
                             <!-- Percentage Difference Card -->
                             <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-4">
-                                <span class="text-xs font-medium text-slate-500 block">Percentage Change</span>
                                 <div class="mt-1 flex flex-wrap items-center gap-2.5">
                                     <span id="birth-diff-percent" class="text-2xl font-bold text-slate-900">--%</span>
                                     <span id="birth-diff-status" class="text-xs font-semibold px-2.5 py-0.5 rounded-full">--</span>
@@ -237,15 +236,15 @@
                     <!-- Secondary Result: Interval Change from Previous Weight (Shown only if Previous Weight is provided) -->
                     <div id="interval-result-container" class="hidden">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                            <p class="text-xs font-semibold uppercase tracking-wider text-sky-600">Interval Change (Since Previous Weight)</p>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-sky-600">Interval Change Since Previous Weight</p>
                             <span id="interval-days-badge" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800">
                                 -- days
                             </span>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <!-- Interval Grams -->
+                            <!-- Interval Change -->
                             <div class="rounded-xl bg-sky-50/50 border border-sky-100 p-3.5">
-                                <span class="text-xs font-medium text-slate-500 block">Interval Change</span>
+                                <span class="text-xs font-medium text-slate-500 block">Total Weight Change</span>
                                 <span id="prev-diff-grams" class="mt-1 block text-lg font-bold text-slate-900">-- g</span>
                             </div>
 
