@@ -6,23 +6,9 @@
   <title>24-Hour Digital Clock</title>
   <style>
     :root {
-      --bg: #f4f6f8;
-      --text: #0f172a;
-      --muted: #64748b;
-      --panel-bg: rgba(255, 255, 255, 0.92);
-      --border: #cbd5e1;
-      --active-bg: #2563eb;
-      --active-text: #ffffff;
-    }
-
-    body.dark {
       --bg: #0f172a;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --panel-bg: rgba(30, 41, 59, 0.92);
-      --border: #334155;
-      --active-bg: #3b82f6;
-      --active-text: #ffffff;
     }
 
     * {
@@ -48,8 +34,6 @@
       background: var(--bg);
       color: var(--text);
       user-select: none;
-      cursor: pointer;
-      transition: background 0.25s, color 0.25s;
     }
 
     .clock-screen {
@@ -66,58 +50,6 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-    }
-
-    .top-bar {
-      position: fixed;
-      top: max(1rem, env(safe-area-inset-top));
-      left: 50%;
-      transform: translateX(-50%) translateY(-8px);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.6rem;
-      padding: 0.5rem 0.75rem;
-      border-radius: 12px;
-      background: var(--panel-bg);
-      border: 1px solid var(--border);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-      backdrop-filter: blur(8px);
-      z-index: 10;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
-    }
-
-    .top-bar.visible {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .top-btn {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.5rem 1rem;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 500;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.2s, border-color 0.2s, color 0.2s;
-    }
-
-    .top-btn:hover {
-      filter: brightness(0.96);
-    }
-
-    .top-btn.awake-active {
-      background: var(--active-bg);
-      border-color: var(--active-bg);
-      color: var(--active-text);
     }
 
     .time-wrapper {
@@ -177,11 +109,6 @@
 <body>
 
   <div class="clock-screen">
-    <div id="top-bar" class="top-bar" role="toolbar" aria-label="Clock controls">
-      <button id="awake-btn" class="top-btn" type="button" onclick="toggleWakeLock()">Keep Awake: Off</button>
-      <button id="theme-btn" class="top-btn" type="button" onclick="toggleTheme()">Dark Mode</button>
-    </div>
-
     <div class="time-wrapper">
       <span id="hours-minutes">00:00</span><span id="seconds">00</span>
     </div>
@@ -192,26 +119,8 @@
     const hmEl = document.getElementById("hours-minutes");
     const secEl = document.getElementById("seconds");
     const dateEl = document.getElementById("date");
-    const topBar = document.getElementById("top-bar");
-    const awakeBtn = document.getElementById("awake-btn");
-    const themeBtn = document.getElementById("theme-btn");
 
     let wakeLock = null;
-    let keepAwakeWanted = false;
-    let isPanelVisible = false;
-
-    function setPanelVisible(visible) {
-      isPanelVisible = visible;
-      topBar.classList.toggle("visible", isPanelVisible);
-    }
-
-    // Show panel when hidden and clicked/tapped; hide when already visible and clicked/tapped outside the panel
-    document.addEventListener("click", (event) => {
-      if (event.target.closest("#top-bar")) {
-        return;
-      }
-      setPanelVisible(!isPanelVisible);
-    });
 
     function updateClock() {
       const now = new Date();
@@ -231,60 +140,34 @@
     }
 
     async function requestWakeLock() {
-      if (!("wakeLock" in navigator)) {
-        awakeBtn.textContent = "Keep Awake: Unsupported";
-        awakeBtn.disabled = true;
+      if (!("wakeLock" in navigator) || wakeLock !== null) {
         return;
       }
 
       try {
         wakeLock = await navigator.wakeLock.request("screen");
-        awakeBtn.textContent = "Keep Awake: On";
-        awakeBtn.classList.add("awake-active");
-
         wakeLock.addEventListener("release", () => {
           wakeLock = null;
-          if (!keepAwakeWanted) {
-            awakeBtn.textContent = "Keep Awake: Off";
-            awakeBtn.classList.remove("awake-active");
-          }
         });
       } catch (err) {
-        keepAwakeWanted = false;
-        awakeBtn.textContent = "Keep Awake: Off";
-        awakeBtn.classList.remove("awake-active");
+        // Browsers may defer wake lock requests until a user gesture occurs
       }
     }
 
-    async function toggleWakeLock() {
-      if (!keepAwakeWanted) {
-        keepAwakeWanted = true;
-        await requestWakeLock();
-      } else {
-        keepAwakeWanted = false;
-        if (wakeLock !== null) {
-          await wakeLock.release();
-          wakeLock = null;
-        }
-        awakeBtn.textContent = "Keep Awake: Off";
-        awakeBtn.classList.remove("awake-active");
-      }
-    }
-
-    // Automatically re-enable wake lock when returning to this browser tab
     document.addEventListener("visibilitychange", async () => {
-      if (keepAwakeWanted && document.visibilityState === "visible") {
+      if (document.visibilityState === "visible") {
         await requestWakeLock();
       }
     });
 
-    function toggleTheme() {
-      document.body.classList.toggle("dark");
-      const isDark = document.body.classList.contains("dark");
-      themeBtn.textContent = isDark ? "Light Mode" : "Dark Mode";
-    }
+    document.addEventListener("pointerdown", async () => {
+      if (wakeLock === null) {
+        await requestWakeLock();
+      }
+    }, { passive: true });
 
     updateClock();
+    requestWakeLock();
     setInterval(updateClock, 200);
   </script>
 
