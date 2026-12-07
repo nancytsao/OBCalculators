@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Newborn Weight Loss & Gain Calculator</title>
+    <!-- Load Tailwind CSS for responsive, modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Hide default browser spin buttons on number inputs for cleaner appearance */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between antialiased selection:bg-teal-100 selection:text-teal-900">
+
+    <!-- Main Container -->
+    <main class="w-full max-w-2xl mx-auto px-4 py-8 sm:py-12">
+
+        <!-- Header Section -->
+        <header class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 mb-3 shadow-sm">
+                <!-- Pediatric / Scale SVG Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+                </svg>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Newborn Weight Calculator</h1>
+            <p class="text-sm sm:text-base text-slate-500 mt-1.5">Track infant weight changes from birth and between visits in grams</p>
+        </header>
+
+        <!-- Custom Notification / Validation Message Box (replaces alert()) -->
+        <div id="message-box" role="alert" class="hidden mb-6 rounded-xl border px-4 py-3 text-sm font-medium transition-all duration-200 flex items-start gap-3">
+            <svg id="message-icon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="message-text"></span>
+        </div>
+
+        <!-- Calculator Form -->
+        <form id="weight-form" novalidate class="space-y-5">
+
+            <!-- SECTION 1: Birth Details -->
+            <section aria-labelledby="section-birth-heading" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 transition hover:border-teal-200">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                    <h2 id="section-birth-heading" class="text-sm font-semibold uppercase tracking-wider text-teal-700 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+                        1. Birth Details
+                    </h2>
+                    <span class="text-xs font-medium text-slate-400">Baseline</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                    <!-- Date of Birth -->
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5">
+                        <label for="dob" class="text-sm font-medium text-slate-700 whitespace-nowrap">Date of Birth: </label>
+                        <input
+                            type="date"
+                            id="dob"
+                            name="dob"
+                            class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 transition"
+                        >
+                    </div>
+
+                    <!-- Birth Weight -->
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5">
+                        <label for="birth-weight" class="text-sm font-medium text-slate-700 whitespace-nowrap">Birth Weight: </label>
+                        <div class="flex items-center gap-2 w-full">
+                            <input
+                                type="number"
+                                id="birth-weight"
+                                name="birth-weight"
+                                inputmode="numeric"
+                                min="1"
+                                step="1"
+                                placeholder="e.g. 3400"
+                                class="numeric-only w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 transition"
+                            >
+                            <span class="text-sm font-semibold text-slate-600 select-none">g</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: Previous Weight Details -->
+            <section aria-labelledby="section-prev-heading" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 transition hover:border-sky-200">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                    <h2 id="section-prev-heading" class="text-sm font-semibold uppercase tracking-wider text-sky-700 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                        2. Previous Weight
+                    </h2>
+                    <span class="text-xs font-medium text-slate-400">Optional Interval</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                    <!-- Previous Weight Date -->
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5">
+                        <label for="prev-date" class="text-sm font-medium text-slate-700 whitespace-nowrap">Previous Weight Date: </label>
+                        <input
+                            type="date"
+                            id="prev-date"
+                            name="prev-date"
+                            class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 transition"
+                        >
+                    </div>
+
+                    <!-- Previous Weight -->
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5">
+                        <label for="prev-weight" class="text-sm font-medium text-slate-700 whitespace-nowrap">Previous Weight: </label>
+                        <div class="flex items-center gap-2 w-full">
+                            <input
+                                type="number"
+                                id="prev-weight"
+                                name="prev-weight"
+                                inputmode="numeric"
+                                min="1"
+                                step="1"
+                                placeholder="e.g. 3250"
+                                class="numeric-only w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 transition"
+                            >
+                            <span class="text-sm font-semibold text-slate-600 select-none">g</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: Current Weight Details -->
+            <section aria-labelledby="section-today-heading" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 transition hover:border-indigo-200">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                    <h2 id="section-today-heading" class="text-sm font-semibold uppercase tracking-wider text-indigo-700 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                        3. Current Measurement
+                    </h2>
+                    <span class="text-xs font-medium text-slate-400">Latest</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                    <!-- Today's Date -->
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5">
+                        <label for="today-date" class="text-sm font-medium text-slate-700 whitespace-nowrap">Today: </label>
+                        <input
+                            type="date"
+                            id="today-date"
+                            name="today-date"
+                            class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition"
+                        >
+                    </div>
+
+                    <!-- Today's Weight -->
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5">
+                        <label for="today-weight" class="text-sm font-medium text-slate-700 whitespace-nowrap">Today's Weight: </label>
+                        <div class="flex items-center gap-2 w-full">
+                            <input
+                                type="number"
+                                id="today-weight"
+                                name="today-weight"
+                                inputmode="numeric"
+                                min="1"
+                                step="1"
+                                placeholder="e.g. 3310"
+                                class="numeric-only w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition"
+                            >
+                            <span class="text-sm font-semibold text-slate-600 select-none">g</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-2">
+                <button
+                    type="button"
+                    id="reset-btn"
+                    class="w-full sm:w-auto px-6 py-3 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-sm shadow-sm hover:bg-slate-50 hover:text-slate-900 active:scale-[0.99] transition cursor-pointer"
+                >
+                    Reset
+                </button>
+                <button
+                    type="submit"
+                    id="calculate-btn"
+                    class="w-full sm:w-auto px-8 py-3 rounded-xl bg-teal-600 text-white font-semibold text-sm shadow-md shadow-teal-600/20 hover:bg-teal-700 active:scale-[0.99] transition cursor-pointer"
+                >
+                    Calculate
+                </button>
+            </div>
+        </form>
+
+        <!-- Results Panel (Hidden initially until Calculate is clicked) -->
+        <section id="results-section" aria-live="polite" class="hidden mt-8 space-y-4">
+            <div class="bg-white rounded-2xl border border-teal-200 shadow-md overflow-hidden">
+                <!-- Results Header -->
+                <div class="bg-teal-50/80 border-b border-teal-100 px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-base font-bold text-slate-900">Weight Assessment Summary</h3>
+                    <span id="baby-age-badge" class="hidden inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-800">
+                        Age: -- days
+                    </span>
+                </div>
+
+                <!-- Primary Result: Change from Birth Weight -->
+                <div class="p-5 sm:p-6 space-y-6">
+                    <div id="birth-result-container">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Change Since Birth</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Grams Difference Card -->
+                            <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-4">
+                                <span class="text-xs font-medium text-slate-500 block">Net Weight Change</span>
+                                <div class="mt-1 flex items-baseline gap-2">
+                                    <span id="birth-diff-grams" class="text-2xl font-bold text-slate-900">-- g</span>
+                                    <span id="birth-diff-status" class="text-xs font-semibold px-2 py-0.5 rounded-md">--</span>
+                                </div>
+                            </div>
+
+                            <!-- Percentage Difference Card -->
+                            <div class="rounded-xl bg-slate-50 border border-slate-200/70 p-4">
+                                <span class="text-xs font-medium text-slate-500 block">Percentage Change</span>
+                                <div class="mt-1 flex items-baseline gap-2">
+                                    <span id="birth-diff-percent" class="text-2xl font-bold text-slate-900">--%</span>
+                                    <span class="text-xs text-slate-500">from birth weight</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Secondary Result: Interval Change from Previous Weight (Shown only if Previous Weight is provided) -->
+                    <div id="interval-result-container" class="hidden">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-sky-600">Interval Change (Since Previous Weight)</p>
+                            <span id="interval-days-badge" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800">
+                                -- days
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <!-- Interval Grams -->
+                            <div class="rounded-xl bg-sky-50/50 border border-sky-100 p-3.5">
+                                <span class="text-xs font-medium text-slate-500 block">Interval Change</span>
+                                <span id="prev-diff-grams" class="mt-1 block text-lg font-bold text-slate-900">-- g</span>
+                            </div>
+
+                            <!-- Interval Percentage -->
+                            <div class="rounded-xl bg-sky-50/50 border border-sky-100 p-3.5">
+                                <span class="text-xs font-medium text-slate-500 block">Interval %</span>
+                                <span id="prev-diff-percent" class="mt-1 block text-lg font-bold text-slate-900">--%</span>
+                            </div>
+
+                            <!-- Daily Velocity (g/day) -->
+                            <div id="daily-rate-card" class="rounded-xl bg-sky-50/50 border border-sky-100 p-3.5">
+                                <span class="text-xs font-medium text-slate-500 block">Average Daily Rate</span>
+                                <span id="daily-rate-value" class="mt-1 block text-lg font-bold text-slate-900">-- g/day</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Clinical Context Note -->
+                    <div id="clinical-note-box" class="rounded-xl bg-amber-50/70 border border-amber-200/80 p-4 text-xs sm:text-sm text-slate-700 leading-relaxed flex items-start gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <div id="clinical-note-text"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Disclaimer -->
+    <footer class="max-w-2xl mx-auto px-4 pb-8 text-center text-xs text-slate-400">
+        <p>For informational and educational tracking only. Always consult a pediatrician, midwife, or healthcare provider regarding newborn growth and feeding.</p>
+    </footer>
+
+    <script>
+        /**
+         * Returns today's local date formatted as YYYY-MM-DD for HTML <input type="date">
+         */
+        function getTodayLocalISO() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        /**
+         * Parses a YYYY-MM-DD string into a UTC midnight Date object to avoid timezone/DST off-by-one day issues
+         */
+        function parseDateUTC(dateStr) {
+            if (!dateStr) return null;
+            const parts = dateStr.split('-').map(Number);
+            if (parts.length !== 3) return null;
+            return new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+        }
+
+        /**
+         * Calculates exact number of days between two YYYY-MM-DD strings
+         */
+        function calculateDaysBetween(startDateStr, endDateStr) {
+            const start = parseDateUTC(startDateStr);
+            const end = parseDateUTC(endDateStr);
+            if (!start || !end) return null;
+            const msPerDay = 1000 * 60 * 60 * 24;
+            return Math.round((end - start) / msPerDay);
+        }
+
+        /**
+         * Displays an inline alert banner instead of native alert()
+         */
+        function showMessage(text, type = 'error') {
+            const box = document.getElementById('message-box');
+            const msgText = document.getElementById('message-text');
+
+            box.classList.remove('hidden', 'bg-red-50', 'border-red-200', 'text-red-800', 'bg-amber-50', 'border-amber-200', 'text-amber-800');
+
+            if (type === 'error') {
+                box.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
+            } else {
+                box.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-800');
+            }
+
+            msgText.textContent = text;
+            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function hideMessage() {
+            const box = document.getElementById('message-box');
+            box.classList.add('hidden');
+        }
+
+        // Initialize application once DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('weight-form');
+            const dobInput = document.getElementById('dob');
+            const birthWeightInput = document.getElementById('birth-weight');
+            const prevDateInput = document.getElementById('prev-date');
+            const prevWeightInput = document.getElementById('prev-weight');
+            const todayDateInput = document.getElementById('today-date');
+            const todayWeightInput = document.getElementById('today-weight');
+            const resetBtn = document.getElementById('reset-btn');
+            const resultsSection = document.getElementById('results-section');
+
+            // Default 'Today: ' field to today's local date on initial load
+            todayDateInput.value = getTodayLocalISO();
+
+            // Enforce strictly numeric integer input (block 'e', 'E', '+', '-', '.')
+            const numericInputs = document.querySelectorAll('.numeric-only');
+            numericInputs.forEach(input => {
+                input.addEventListener('keydown', (e) => {
+                    const invalidChars = ['e', 'E', '+', '-', '.'];
+                    if (invalidChars.includes(e.key)) {
+                        e.preventDefault();
+                    }
+                });
+
+                // Sanitize pasted text so only digits remain
+                input.addEventListener('input', () => {
+                    input.value = input.value.replace(/[^0-9]/g, '');
+                });
+            });
+
+            // Handle Reset Button: clear all fields EXCEPT 'Today:' which resets to today's date
+            resetBtn.addEventListener('click', () => {
+                dobInput.value = '';
+                birthWeightInput.value = '';
+                prevDateInput.value = '';
+                prevWeightInput.value = '';
+                todayWeightInput.value = '';
+
+                // Reset Today's date field back to today's local date
+                todayDateInput.value = getTodayLocalISO();
+
+                // Hide any results and alert banners
+                resultsSection.classList.add('hidden');
+                hideMessage();
+            });
+
+            // Handle Calculate Form Submission
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                hideMessage();
+
+                const dobVal = dobInput.value;
+                const birthWeight = parseFloat(birthWeightInput.value);
+                const prevDateVal = prevDateInput.value;
+                const prevWeight = parseFloat(prevWeightInput.value);
+                const todayDateVal = todayDateInput.value;
+                const todayWeight = parseFloat(todayWeightInput.value);
+
+                const hasBirthWeight = !isNaN(birthWeight) && birthWeight > 0;
+                const hasPrevWeight = !isNaN(prevWeight) && prevWeight > 0;
+                const hasTodayWeight = !isNaN(todayWeight) && todayWeight > 0;
+
+                // 1. Validate required weight inputs
+                if (!hasTodayWeight) {
+                    showMessage("Please enter a valid Today's Weight in grams.");
+                    todayWeightInput.focus();
+                    return;
+                }
+
+                if (!hasBirthWeight && !hasPrevWeight) {
+                    showMessage("Please enter either a Birth Weight or a Previous Weight to calculate weight change.");
+                    birthWeightInput.focus();
+                    return;
+                }
+
+                // 2. Validate date chronology if dates are provided
+                let ageInDays = null;
+                if (dobVal && todayDateVal) {
+                    ageInDays = calculateDaysBetween(dobVal, todayDateVal);
+                    if (ageInDays < 0) {
+                        showMessage("Today's date cannot be earlier than the Date of Birth.");
+                        todayDateInput.focus();
+                        return;
+                    }
+                }
+
+                let intervalDays = null;
+                if (prevDateVal && todayDateVal) {
+                    intervalDays = calculateDaysBetween(prevDateVal, todayDateVal);
+                    if (intervalDays < 0) {
+                        showMessage("Today's date cannot be earlier than the Previous Weight Date.");
+                        prevDateInput.focus();
+                        return;
+                    }
+                }
+
+                if (dobVal && prevDateVal) {
+                    const dobToPrevDays = calculateDaysBetween(dobVal, prevDateVal);
+                    if (dobToPrevDays < 0) {
+                        showMessage("Previous Weight Date cannot be earlier than the Date of Birth.");
+                        prevDateInput.focus();
+                        return;
+                    }
+                }
+
+                // 3. Display Age Badge if Date of Birth & Today's Date were given
+                const ageBadge = document.getElementById('baby-age-badge');
+                if (ageInDays !== null) {
+                    ageBadge.textContent = `Age: ${ageInDays} ${ageInDays === 1 ? 'day' : 'days'}`;
+                    ageBadge.classList.remove('hidden');
+                } else {
+                    ageBadge.classList.add('hidden');
+                }
+
+                // 4. Calculate Birth Weight vs Today's Weight (only if Birth Weight is entered)
+                const birthResultContainer = document.getElementById('birth-result-container');
+                let diffGrams = 0;
+                let diffPercent = 0;
+
+                if (hasBirthWeight) {
+                    diffGrams = todayWeight - birthWeight;
+                    diffPercent = (diffGrams / birthWeight) * 100;
+
+                    const formattedGrams = `${diffGrams > 0 ? '+' : ''}${diffGrams} g`;
+                    const formattedPercent = `${diffPercent > 0 ? '+' : ''}${diffPercent.toFixed(2)}%`;
+
+                    const gramsEl = document.getElementById('birth-diff-grams');
+                    const percentEl = document.getElementById('birth-diff-percent');
+                    const statusEl = document.getElementById('birth-diff-status');
+
+                    gramsEl.textContent = formattedGrams;
+                    percentEl.textContent = formattedPercent;
+
+                    // Reset badge styling
+                    statusEl.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full';
+                    gramsEl.className = 'text-2xl font-bold';
+
+                    if (diffGrams > 0) {
+                        statusEl.textContent = 'Weight Gain';
+                        statusEl.classList.add('bg-emerald-100', 'text-emerald-800');
+                        gramsEl.classList.add('text-emerald-700');
+                    } else if (diffGrams < 0) {
+                        statusEl.textContent = 'Weight Loss';
+                        const absLoss = Math.abs(diffPercent);
+                        if (absLoss >= 10) {
+                            statusEl.classList.add('bg-red-100', 'text-red-800');
+                            gramsEl.classList.add('text-red-700');
+                        } else if (absLoss >= 7) {
+                            statusEl.classList.add('bg-amber-100', 'text-amber-800');
+                            gramsEl.classList.add('text-amber-700');
+                        } else {
+                            statusEl.classList.add('bg-sky-100', 'text-sky-800');
+                            gramsEl.classList.add('text-slate-900');
+                        }
+                    } else {
+                        statusEl.textContent = 'At Birth Weight';
+                        statusEl.classList.add('bg-slate-200', 'text-slate-700');
+                        gramsEl.classList.add('text-slate-900');
+                    }
+
+                    birthResultContainer.classList.remove('hidden');
+                } else {
+                    birthResultContainer.classList.add('hidden');
+                }
+
+                // 5. Calculate Interval Change (if Previous Weight is provided)
+                const intervalContainer = document.getElementById('interval-result-container');
+                const intervalDaysBadge = document.getElementById('interval-days-badge');
+                let prevDiffGrams = 0;
+                let prevDiffPercent = 0;
+
+                if (hasPrevWeight) {
+                    prevDiffGrams = todayWeight - prevWeight;
+                    prevDiffPercent = (prevDiffGrams / prevWeight) * 100;
+
+                    const prevGramsEl = document.getElementById('prev-diff-grams');
+                    prevGramsEl.textContent = `${prevDiffGrams > 0 ? '+' : ''}${prevDiffGrams} g`;
+                    prevGramsEl.className = 'mt-1 block text-lg font-bold ' +
+                        (prevDiffGrams > 0 ? 'text-emerald-700' : prevDiffGrams < 0 ? 'text-amber-700' : 'text-slate-900');
+
+                    document.getElementById('prev-diff-percent').textContent =
+                        `${prevDiffPercent > 0 ? '+' : ''}${prevDiffPercent.toFixed(2)}%`;
+
+                    // Adjust top border/padding depending on whether Change Since Birth is visible above it
+                    if (hasBirthWeight) {
+                        intervalContainer.classList.add('pt-4', 'border-t', 'border-slate-100');
+                    } else {
+                        intervalContainer.classList.remove('pt-4', 'border-t', 'border-slate-100');
+                    }
+
+                    const dailyRateEl = document.getElementById('daily-rate-value');
+                    if (intervalDays !== null && intervalDays > 0) {
+                        const ratePerDay = prevDiffGrams / intervalDays;
+                        dailyRateEl.textContent = `${ratePerDay > 0 ? '+' : ''}${ratePerDay.toFixed(1)} g/day`;
+                        intervalDaysBadge.textContent = `${intervalDays} ${intervalDays === 1 ? 'day' : 'days'} elapsed`;
+                        intervalDaysBadge.classList.remove('hidden');
+                    } else if (intervalDays === 0) {
+                        dailyRateEl.textContent = 'Same day';
+                        intervalDaysBadge.textContent = '0 days elapsed';
+                        intervalDaysBadge.classList.remove('hidden');
+                    } else {
+                        dailyRateEl.textContent = 'Enter dates for rate';
+                        intervalDaysBadge.classList.add('hidden');
+                    }
+
+                    intervalContainer.classList.remove('hidden');
+                } else {
+                    intervalContainer.classList.add('hidden');
+                    intervalDaysBadge.classList.add('hidden');
+                }
+
+                // 6. Generate Helpful Clinical Reference Note
+                const clinicalNoteText = document.getElementById('clinical-note-text');
+                let noteHtml = '';
+
+                if (hasBirthWeight) {
+                    const lossPct = diffPercent < 0 ? Math.abs(diffPercent) : 0;
+
+                    if (diffGrams < 0) {
+                        if (lossPct >= 10) {
+                            noteHtml = `<strong>Note:</strong> A weight loss of <strong>${lossPct.toFixed(1)}%</strong> is &ge;10% below birth weight. While physiological weight loss is expected in the first days of life, a loss of 10% or more warrants prompt evaluation by a pediatric healthcare provider.`;
+                        } else if (lossPct >= 7) {
+                            noteHtml = `<strong>Note:</strong> A weight loss of <strong>${lossPct.toFixed(1)}%</strong> is approaching the upper range of typical physiological newborn weight loss (usually 7–10% in the first 3–5 days). Close feeding and weight monitoring is recommended.`;
+                        } else {
+                            noteHtml = `<strong>Note:</strong> Healthy newborns typically lose up to <strong>7–10%</strong> of their birth weight during the first 3–5 days after birth and generally regain their birth weight by <strong>10–14 days</strong> of age.`;
+                        }
+                    } else if (diffGrams === 0) {
+                        noteHtml = `<strong>Note:</strong> Current weight equals birth weight. Most newborns regain their birth weight by 10–14 days of age and subsequently gain roughly 20–30 g per day.`;
+                    } else {
+                        noteHtml = `<strong>Note:</strong> Baby is currently <strong>+${diffGrams} g (+${diffPercent.toFixed(1)}%)</strong> above birth weight. After regaining birth weight, healthy term infants typically gain around <strong>20–30 g/day</strong> during the first few months.`;
+                    }
+                } else {
+                    // Note tailored for interval-only calculation when Birth Weight is omitted
+                    if (prevDiffGrams > 0) {
+                        noteHtml = `<strong>Interval Note:</strong> Baby gained <strong>+${prevDiffGrams} g (+${prevDiffPercent.toFixed(2)}%)</strong> since the previous weight. After regaining birth weight, healthy term infants typically gain around <strong>20–30 g/day</strong> during the first few months.`;
+                    } else if (prevDiffGrams < 0) {
+                        noteHtml = `<strong>Interval Note:</strong> Baby lost <strong>${Math.abs(prevDiffGrams)} g (${prevDiffPercent.toFixed(2)}%)</strong> since the previous weight. Enter Birth Weight above if you would also like to check total percentage loss from birth.`;
+                    } else {
+                        noteHtml = `<strong>Interval Note:</strong> Current weight is unchanged from the previous weight (0 g difference).`;
+                    }
+                }
+
+                clinicalNoteText.innerHTML = noteHtml;
+
+                // Reveal results smoothly
+                resultsSection.classList.remove('hidden');
+                resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+        });
+    </script>
+</body>
+</html>
