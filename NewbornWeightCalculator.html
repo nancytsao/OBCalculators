@@ -211,7 +211,34 @@
 
                 <!-- Primary Result: Change from Birth Weight -->
                 <div class="p-5 sm:p-6 space-y-6">
-                    <div id="birth-result-container">
+                    <!-- Weight Conversions (Pounds & Ounces) -->
+                    <div id="imperial-weights-container" class="hidden">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Weight Conversions (lb &amp; oz)</p>
+                        <div id="imperial-weights-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <!-- Birth Weight lb/oz -->
+                            <div id="imperial-birth-card" class="hidden rounded-xl bg-teal-50/50 border border-teal-100 p-3.5">
+                                <span class="text-xs font-medium text-slate-500 block">Birth Weight</span>
+                                <span id="imperial-birth-val" class="mt-1 block text-base sm:text-lg font-bold text-slate-900">-- lb -- oz</span>
+                                <span id="imperial-birth-grams" class="text-xs text-slate-400 block mt-0.5">-- g</span>
+                            </div>
+
+                            <!-- Previous Weight lb/oz -->
+                            <div id="imperial-prev-card" class="hidden rounded-xl bg-sky-50/50 border border-sky-100 p-3.5">
+                                <span class="text-xs font-medium text-slate-500 block">Previous Weight</span>
+                                <span id="imperial-prev-val" class="mt-1 block text-base sm:text-lg font-bold text-slate-900">-- lb -- oz</span>
+                                <span id="imperial-prev-grams" class="text-xs text-slate-400 block mt-0.5">-- g</span>
+                            </div>
+
+                            <!-- Current Weight lb/oz -->
+                            <div id="imperial-today-card" class="hidden rounded-xl bg-indigo-50/50 border border-indigo-100 p-3.5">
+                                <span class="text-xs font-medium text-slate-500 block">Current Weight</span>
+                                <span id="imperial-today-val" class="mt-1 block text-base sm:text-lg font-bold text-slate-900">-- lb -- oz</span>
+                                <span id="imperial-today-grams" class="text-xs text-slate-400 block mt-0.5">-- g</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="birth-result-container" class="pt-4 border-t border-slate-100">
                         <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Change Since Birth</p>
                         <div class="grid grid-cols-1 gap-4">
                             <!-- Percentage Difference Card -->
@@ -298,6 +325,23 @@
             if (!start || !end) return null;
             const msPerDay = 1000 * 60 * 60 * 24;
             return Math.round((end - start) / msPerDay);
+        }
+
+        /**
+         * Converts grams to formatted pounds and ounces (e.g., "7 lb 8.5 oz" or "7 lb 8 oz")
+         */
+        function formatGramsToLbOz(grams) {
+            const totalOunces = grams / 28.349523125;
+            let lbs = Math.floor(totalOunces / 16);
+            let oz = +(totalOunces % 16).toFixed(1);
+
+            if (oz === 16) {
+                lbs += 1;
+                oz = 0;
+            }
+
+            const formattedOz = Number.isInteger(oz) ? oz.toString() : oz.toFixed(1);
+            return `${lbs} lb ${formattedOz} oz`;
         }
 
         /**
@@ -439,6 +483,38 @@
                     ageBadge.classList.add('hidden');
                 }
 
+                // 3b. Display Pounds & Ounces Conversions for entered weights
+                const imperialContainer = document.getElementById('imperial-weights-container');
+                const imperialBirthCard = document.getElementById('imperial-birth-card');
+                const imperialPrevCard = document.getElementById('imperial-prev-card');
+                const imperialTodayCard = document.getElementById('imperial-today-card');
+
+                if (hasBirthWeight) {
+                    document.getElementById('imperial-birth-val').textContent = formatGramsToLbOz(birthWeight);
+                    document.getElementById('imperial-birth-grams').textContent = `${birthWeight} g`;
+                    imperialBirthCard.classList.remove('hidden');
+                } else {
+                    imperialBirthCard.classList.add('hidden');
+                }
+
+                if (hasPrevWeight) {
+                    document.getElementById('imperial-prev-val').textContent = formatGramsToLbOz(prevWeight);
+                    document.getElementById('imperial-prev-grams').textContent = `${prevWeight} g`;
+                    imperialPrevCard.classList.remove('hidden');
+                } else {
+                    imperialPrevCard.classList.add('hidden');
+                }
+
+                if (hasTodayWeight) {
+                    document.getElementById('imperial-today-val').textContent = formatGramsToLbOz(todayWeight);
+                    document.getElementById('imperial-today-grams').textContent = `${todayWeight} g`;
+                    imperialTodayCard.classList.remove('hidden');
+                } else {
+                    imperialTodayCard.classList.add('hidden');
+                }
+
+                imperialContainer.classList.remove('hidden');
+
                 // 4. Calculate Birth Weight vs Today's Weight (only if Birth Weight is entered)
                 const birthResultContainer = document.getElementById('birth-result-container');
                 let diffGrams = 0;
@@ -500,12 +576,8 @@
                     prevGramsEl.className = 'mt-1 block text-lg font-bold ' + 
                         (prevDiffGrams > 0 ? 'text-emerald-700' : prevDiffGrams < 0 ? 'text-amber-700' : 'text-slate-900');
 
-                    // Adjust top border/padding depending on whether Change Since Birth is visible above it
-                    if (hasBirthWeight) {
-                        intervalContainer.classList.add('pt-4', 'border-t', 'border-slate-100');
-                    } else {
-                        intervalContainer.classList.remove('pt-4', 'border-t', 'border-slate-100');
-                    }
+                    // Keep consistent top divider below Weight Conversions / Change Since Birth
+                    intervalContainer.classList.add('pt-4', 'border-t', 'border-slate-100');
 
                     const dailyRateEl = document.getElementById('daily-rate-value');
                     if (intervalDays !== null && intervalDays > 0) {
