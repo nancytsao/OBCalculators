@@ -333,7 +333,12 @@
       2: "2 minutes",
       3: "3 minutes",
       4: "4 minutes",
-      5: "5 minutes"
+      5: "5 minutes",
+      6: "6 minutes",
+      7: "7 minutes",
+      8: "8 minutes",
+      9: "9 minutes",
+      10: "10 minutes"
     };
 
     const FEMALE_VOICE_HINTS = [
@@ -427,10 +432,12 @@
         mainDisplay.textContent = formatStopwatch(elapsedMs);
 
         const elapsedMinutes = Math.floor(elapsedMs / 60000);
-        if (
+        if (elapsedMinutes >= 11) {
+          alertBanner.textContent = "";
+        } else if (
           (headPressed || birthPressed) &&
           elapsedMinutes >= 1 &&
-          elapsedMinutes <= 5 &&
+          elapsedMinutes <= 10 &&
           !announcedMinutes.has(elapsedMinutes)
         ) {
           announcedMinutes.add(elapsedMinutes);
