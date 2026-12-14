@@ -1,42 +1,276 @@
 <!DOCTYPE html>
 <html lang="en-US">
 <head>
-	<title>OB Calculators</title>
+	<title>Midwifery Tools</title>
 
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+	<!-- Load Inter font and Tailwind CSS for clean styling and responsive layout -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<script src="https://cdn.tailwindcss.com"></script>
+
+	<!-- Preserve original favicon links -->
 	<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 	<!-- Fallback JPEG favicon -->
 	<link rel="icon" href="images/favicon.jpeg" sizes="32x32" type="image/jpeg">
+
+	<script>
+		// Configure Tailwind with class-based dark mode and Inter font family
+		tailwind.config = {
+			darkMode: 'class',
+			theme: {
+				extend: {
+					fontFamily: {
+						sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+					},
+					colors: {
+						tealAccent: {
+							light: '#0f766e',
+							dark: '#2dd4bf',
+						}
+					}
+				}
+			}
+		};
+	</script>
+
+	<style>
+		/* Base smooth transitions for light/dark theme switching */
+		html {
+			transition: background-color 0.2s ease, color 0.2s ease;
+		}
+
+		/* Custom subtle card shadow & hover states paired with teal accent */
+		.calculator-card {
+			box-shadow: 0 1px 3px rgba(16, 42, 67, 0.06), 0 4px 12px rgba(16, 42, 67, 0.04);
+			transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+		}
+
+		.calculator-card:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 8px 20px rgba(15, 118, 110, 0.12);
+			border-color: #0f766e;
+			background-color: #f0fdfa;
+		}
+
+		.dark .calculator-card {
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+		}
+
+		.dark .calculator-card:hover {
+			box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+			border-color: #2dd4bf;
+			background-color: rgba(45, 212, 191, 0.08);
+		}
+
+		.calculator-card .card-arrow {
+			transition: transform 0.16s ease, color 0.16s ease;
+		}
+
+		.calculator-card:hover .card-arrow {
+			transform: translateX(3px);
+			color: #0f766e;
+		}
+
+		.dark .calculator-card:hover .card-arrow {
+			color: #2dd4bf;
+		}
+	</style>
 </head>
-<body>
-	<H2>OB Calculators</H2>
-	<table>
-		<tr><td>
-			<a href="EDDCalculator.html">EDD Calculator</a>
-		</td></tr>
-		<tr><td>
-			<a href="GestationalAgeCalculator.html">Gestational Age Calculator</a>
-		</td></tr>
-		<tr><td>
-			<a href="BMICalculator.html">BMI Calculator</a>
-		</td></tr>
-		<tr><td>
-			<a href="UnitConverter.html">Unit Converter</a>
-		</td></tr>
-		<tr><td>
-			<a href="DayDifferenceCalculator.html">Day Difference Calculator</a>
-		</td></tr>
-		<tr><td>
-			<a href="NewbornWeightCalculator.html">Newborn Weight Calculator</a>
-		</td></tr>
-		<tr><td>
-			<a href="ApgarTimer.html">Apgar Timer</a>
-		</td></tr>
-		<tr><td>
-			<a href="Clock.html">Clock</a>
-		</td></tr>
-	</table>
+<body class="min-h-screen bg-[#f4f7f9] text-[#102a43] dark:bg-[#0b131e] dark:text-[#f0f4f8] antialiased selection:bg-[#0f766e]/20 dark:selection:bg-[#2dd4bf]/25">
+
+	<!-- Subtle Preview Helper Bar at the Top -->
+	<div class="border-b border-[#d9e2ec] dark:border-[#243b53] bg-white/85 dark:bg-[#132030]/85 backdrop-blur-sm sticky top-0 z-10">
+		<div class="max-w-4xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+			<div class="flex items-center gap-2 text-[#627d98] dark:text-[#9fb3c8]">
+				<span class="inline-block w-2 h-2 rounded-full bg-[#0f766e] dark:bg-[#2dd4bf]" aria-hidden="true"></span>
+				<span class="font-medium">Live Preview</span>
+				<span class="hidden sm:inline text-[#829ab1] dark:text-[#627d98]">• Relative local links simulated below</span>
+			</div>
+
+			<div class="flex items-center gap-2">
+				<button
+					id="themeToggleBtn"
+					type="button"
+					class="px-3 py-1.5 rounded-lg border border-[#d9e2ec] dark:border-[#243b53] bg-[#f4f7f9] dark:bg-[#0b131e] hover:border-[#0f766e] dark:hover:border-[#2dd4bf] text-[#102a43] dark:text-[#f0f4f8] font-medium transition-colors cursor-pointer"
+					aria-label="Toggle Light and Dark Mode"
+				>
+					<span id="themeToggleText">Switch to Dark Mode</span>
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- Main Index Page Container -->
+	<main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+		<!-- Page Header -->
+		<header class="mb-7 sm:mb-9">
+			<h1 class="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#102a43] dark:text-[#f0f4f8]">
+				Midwifery Tools
+			</h1>
+			<p class="mt-1.5 text-sm sm:text-base text-[#627d98] dark:text-[#9fb3c8]">
+				OB & Midwifery Calculators and Tools
+			</p>
+		</header>
+
+		<!-- Simulated Navigation Feedback Banner (shown when a calculator card is clicked in preview) -->
+		<div
+			id="feedbackBanner"
+			role="status"
+			aria-live="polite"
+			class="hidden mb-6 p-3.5 sm:p-4 rounded-xl border border-[#0f766e]/30 dark:border-[#2dd4bf]/30 bg-[#f0fdfa] dark:bg-[#2dd4bf]/10 text-[#102a43] dark:text-[#f0f4f8] flex items-center justify-between gap-3 rounded-xl"
+		>
+			<div class="text-xs sm:text-sm">
+				<span class="font-semibold text-[#0f766e] dark:text-[#2dd4bf]">Simulated Navigation:</span>
+				<span>Opening local file </span>
+				<code id="targetFileCode" class="px-1.5 py-0.5 rounded bg-white/80 dark:bg-[#0b131e]/80 border border-[#d9e2ec] dark:border-[#243b53] font-mono text-xs"></code>
+				<span id="targetLabelText" class="text-[#627d98] dark:text-[#9fb3c8]"></span>
+			</div>
+			<button
+				id="dismissBannerBtn"
+				type="button"
+				class="text-xs font-medium px-2.5 py-1 rounded-lg text-[#627d98] dark:text-[#9fb3c8] hover:text-[#102a43] dark:hover:text-[#f0f4f8] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+				aria-label="Dismiss navigation notice"
+			>
+				Dismiss
+			</button>
+		</div>
+
+		<!-- Responsive Calculator Cards Grid -->
+		<nav class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4" aria-label="OB Calculators">
+			<a
+				href="EDDCalculator.html"
+				data-title="EDD Calculator"
+				class="calculator-card group flex items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-[#132030] border border-[#d9e2ec] dark:border-[#243b53] text-[#102a43] dark:text-[#f0f4f8] font-semibold text-sm sm:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] dark:focus-visible:ring-[#2dd4bf]"
+			>
+				<span>EDD Calculator</span>
+				<span class="card-arrow text-[#627d98] dark:text-[#9fb3c8] font-normal text-lg leading-none" aria-hidden="true">&rarr;</span>
+			</a>
+
+			<a
+				href="GestationalAgeCalculator.html"
+				data-title="Gestational Age Calculator"
+				class="calculator-card group flex items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-[#132030] border border-[#d9e2ec] dark:border-[#243b53] text-[#102a43] dark:text-[#f0f4f8] font-semibold text-sm sm:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] dark:focus-visible:ring-[#2dd4bf]"
+			>
+				<span>Gestational Age Calculator</span>
+				<span class="card-arrow text-[#627d98] dark:text-[#9fb3c8] font-normal text-lg leading-none" aria-hidden="true">&rarr;</span>
+			</a>
+
+			<a
+				href="BMICalculator.html"
+				data-title="BMI Calculator"
+				class="calculator-card group flex items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-[#132030] border border-[#d9e2ec] dark:border-[#243b53] text-[#102a43] dark:text-[#f0f4f8] font-semibold text-sm sm:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] dark:focus-visible:ring-[#2dd4bf]"
+			>
+				<span>BMI Calculator</span>
+				<span class="card-arrow text-[#627d98] dark:text-[#9fb3c8] font-normal text-lg leading-none" aria-hidden="true">&rarr;</span>
+			</a>
+
+			<a
+				href="UnitConverter.html"
+				data-title="Unit Converter"
+				class="calculator-card group flex items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-[#132030] border border-[#d9e2ec] dark:border-[#243b53] text-[#102a43] dark:text-[#f0f4f8] font-semibold text-sm sm:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] dark:focus-visible:ring-[#2dd4bf]"
+			>
+				<span>Unit Converter</span>
+				<span class="card-arrow text-[#627d98] dark:text-[#9fb3c8] font-normal text-lg leading-none" aria-hidden="true">&rarr;</span>
+			</a>
+
+			<a
+				href="DayDifferenceCalculator.html"
+				data-title="Day Difference Calculator"
+				class="calculator-card group flex items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-[#132030] border border-[#d9e2ec] dark:border-[#243b53] text-[#102a43] dark:text-[#f0f4f8] font-semibold text-sm sm:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] dark:focus-visible:ring-[#2dd4bf]"
+			>
+				<span>Day Difference Calculator</span>
+				<span class="card-arrow text-[#627d98] dark:text-[#9fb3c8] font-normal text-lg leading-none" aria-hidden="true">&rarr;</span>
+			</a>
+
+			<a
+				href="NewbornWeightCalculator.html"
+				data-title="Newborn Weight Calculator"
+				class="calculator-card group flex items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-[#132030] border border-[#d9e2ec] dark:border-[#243b53] text-[#102a43] dark:text-[#f0f4f8] font-semibold text-sm sm:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] dark:focus-visible:ring-[#2dd4bf]"
+			>
+				<span>Newborn Weight Calculator</span>
+				<span class="card-arrow text-[#627d98] dark:text-[#9fb3c8] font-normal text-lg leading-none" aria-hidden="true">&rarr;</span>
+			</a>
+
+			<a
+				href="ApgarTimer.html"
+				data-title="Apgar Timer"
+				class="calculator-card group flex items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-[#132030] border border-[#d9e2ec] dark:border-[#243b53] text-[#102a43] dark:text-[#f0f4f8] font-semibold text-sm sm:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] dark:focus-visible:ring-[#2dd4bf]"
+			>
+				<span>Apgar Timer</span>
+				<span class="card-arrow text-[#627d98] dark:text-[#9fb3c8] font-normal text-lg leading-none" aria-hidden="true">&rarr;</span>
+			</a>
+
+			<a
+				href="Clock.html"
+				data-title="Clock"
+				class="calculator-card group flex items-center justify-between gap-3 p-4 rounded-xl bg-white dark:bg-[#132030] border border-[#d9e2ec] dark:border-[#243b53] text-[#102a43] dark:text-[#f0f4f8] font-semibold text-sm sm:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] dark:focus-visible:ring-[#2dd4bf]"
+			>
+				<span>Clock</span>
+				<span class="card-arrow text-[#627d98] dark:text-[#9fb3c8] font-normal text-lg leading-none" aria-hidden="true">&rarr;</span>
+			</a>
+		</nav>
+	</main>
+
+	<script>
+		// Initialize theme based on system preference (prefers-color-scheme) with manual override support
+		(function () {
+			const htmlEl = document.documentElement;
+			const themeToggleBtn = document.getElementById('themeToggleBtn');
+			const themeToggleText = document.getElementById('themeToggleText');
+			const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+			let manualOverride = null; // null = follow system preference, 'dark' or 'light' = manual
+
+			function applyTheme() {
+				const isDark = manualOverride ? manualOverride === 'dark' : mediaQuery.matches;
+				htmlEl.classList.toggle('dark', isDark);
+				themeToggleText.textContent = isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+			}
+
+			// Apply initial system theme
+			applyTheme();
+
+			// Listen for OS/browser color scheme changes when not manually overridden
+			mediaQuery.addEventListener('change', function () {
+				if (manualOverride === null) {
+					applyTheme();
+				}
+			});
+
+			// Toggle light/dark mode on button click
+			themeToggleBtn.addEventListener('click', function () {
+				const currentlyDark = htmlEl.classList.contains('dark');
+				manualOverride = currentlyDark ? 'light' : 'dark';
+				applyTheme();
+			});
+
+			// Simulated click feedback for local relative HTML calculator links in preview
+			const feedbackBanner = document.getElementById('feedbackBanner');
+			const targetFileCode = document.getElementById('targetFileCode');
+			const targetLabelText = document.getElementById('targetLabelText');
+			const dismissBannerBtn = document.getElementById('dismissBannerBtn');
+			const calculatorLinks = document.querySelectorAll('.calculator-card');
+
+			calculatorLinks.forEach(function (link) {
+				link.addEventListener('click', function (event) {
+					event.preventDefault();
+					const href = link.getAttribute('href');
+					const label = link.getAttribute('data-title') || link.textContent.trim();
+
+					targetFileCode.textContent = href;
+					targetLabelText.textContent = ` (${label})`;
+					feedbackBanner.classList.remove('hidden');
+				});
+			});
+
+			dismissBannerBtn.addEventListener('click', function () {
+				feedbackBanner.classList.add('hidden');
+			});
+		})();
+	</script>
 </body>
 </html>
