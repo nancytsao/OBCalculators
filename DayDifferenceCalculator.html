@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Days Between Two Dates Calculator</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-100 via-purple-50/40 to-slate-100 text-slate-800 antialiased flex flex-col justify-between">
+
+  <!-- Main Centered Container -->
+  <main class="flex-grow flex items-center justify-center px-4 sm:px-6 lg:px-8 py-10">
+    <div class="w-full max-w-2xl">
+
+      <!-- Calculator Card -->
+      <section aria-labelledby="calculator-heading" class="bg-white/95 backdrop-blur rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-200/60 overflow-hidden">
+
+        <!-- Card Header -->
+        <div class="bg-gradient-to-r from-purple-600 to-indigo-600 px-6 sm:px-8 py-6 text-white">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0">
+              <!-- Calendar Icon -->
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div>
+              <h1 id="calculator-heading" class="text-xl sm:text-2xl font-bold tracking-tight">Days Between Two Dates</h1>
+              <p class="text-xs sm:text-sm text-purple-100 mt-0.5">Instant, DST-safe calendar day difference calculator</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Body -->
+        <div class="p-6 sm:p-8 space-y-6">
+
+          <!-- Date Inputs Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <!-- Start Date -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="startDateInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                  Start Date
+                </label>
+                <button
+                  type="button"
+                  id="setStartTodayBtn"
+                  class="text-xs font-semibold text-purple-600 hover:text-purple-800 focus:outline-none focus:ring-2 focus:ring-purple-500/40 rounded px-1.5 py-0.5 transition-colors cursor-pointer"
+                >
+                  Set Start to Today
+                </button>
+              </div>
+              <input
+                type="date"
+                id="startDateInput"
+                aria-describedby="directionNote"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50/60 hover:bg-white focus:bg-white px-4 py-3 text-base font-medium text-slate-900 focus:border-purple-600 focus:ring-4 focus:ring-purple-600/15 outline-none transition-all"
+              />
+            </div>
+
+            <!-- End Date -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="endDateInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                  End Date
+                </label>
+                <button
+                  type="button"
+                  id="setEndTodayBtn"
+                  class="text-xs font-semibold text-purple-600 hover:text-purple-800 focus:outline-none focus:ring-2 focus:ring-purple-500/40 rounded px-1.5 py-0.5 transition-colors cursor-pointer"
+                >
+                  Set End to Today
+                </button>
+              </div>
+              <input
+                type="date"
+                id="endDateInput"
+                aria-describedby="directionNote"
+                class="w-full rounded-xl border border-slate-300 bg-slate-50/60 hover:bg-white focus:bg-white px-4 py-3 text-base font-medium text-slate-900 focus:border-purple-600 focus:ring-4 focus:ring-purple-600/15 outline-none transition-all"
+              />
+            </div>
+          </div>
+
+          <!-- Action Controls Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                id="swapDatesBtn"
+                class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 text-sm font-medium px-4 py-2.5 shadow-2xs focus:outline-none focus:ring-4 focus:ring-purple-500/15 transition-all cursor-pointer"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                </svg>
+                Swap Dates
+              </button>
+            </div>
+
+            <button
+              type="button"
+              id="resetDatesBtn"
+              class="inline-flex items-center gap-2 rounded-xl border border-rose-200/80 bg-rose-50/70 hover:bg-rose-100/80 active:bg-rose-100 text-rose-700 text-sm font-medium px-4 py-2.5 focus:outline-none focus:ring-4 focus:ring-rose-500/15 transition-all cursor-pointer"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              Reset / Clear
+            </button>
+          </div>
+
+          <!-- Results Readout Panel -->
+          <div id="resultPanel" aria-live="polite" class="rounded-2xl border border-purple-200/80 bg-gradient-to-br from-purple-50/90 to-indigo-50/60 p-5 sm:p-6 transition-all">
+            <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Total Difference</span>
+              <span id="directionBadge" class="hidden inline-flex items-center self-start sm:self-auto text-xs font-semibold px-2.5 py-1 rounded-full"></span>
+            </div>
+
+            <!-- Primary Total Days Readout -->
+            <div id="totalDaysReadout" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-2">
+              Select two dates
+            </div>
+
+            <!-- Secondary Breakdown: Weeks & Remaining Days -->
+            <div id="weeksBreakdownReadout" class="mt-2.5 text-sm sm:text-base font-medium text-slate-700 hidden"></div>
+
+            <!-- Direction / Order Note -->
+            <p id="directionNote" class="mt-2 text-xs sm:text-sm text-slate-600">
+              Choose a start date and an end date above to see the exact day count.
+            </p>
+          </div>
+
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="py-4 px-4 text-center text-xs text-slate-400">
+    Calculated at UTC midnight so Daylight Saving Time transitions never shift day counts.
+  </footer>
+
+  <script>
+    /**
+     * DOM element references
+     */
+    const startDateInput = document.getElementById('startDateInput');
+    const endDateInput = document.getElementById('endDateInput');
+    const setStartTodayBtn = document.getElementById('setStartTodayBtn');
+    const setEndTodayBtn = document.getElementById('setEndTodayBtn');
+    const swapDatesBtn = document.getElementById('swapDatesBtn');
+    const resetDatesBtn = document.getElementById('resetDatesBtn');
+
+    const totalDaysReadout = document.getElementById('totalDaysReadout');
+    const weeksBreakdownReadout = document.getElementById('weeksBreakdownReadout');
+    const directionNote = document.getElementById('directionNote');
+    const directionBadge = document.getElementById('directionBadge');
+
+    const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+    /**
+     * Parses a 'YYYY-MM-DD' string into a UTC midnight timestamp (milliseconds since epoch).
+     * Using UTC midnight avoids 23-hour or 25-hour local Daylight Saving Time (DST) days.
+     * @param {string} dateStr - Date string in YYYY-MM-DD format
+     * @returns {number|null} UTC timestamp in ms, or null if invalid
+     */
+    function parseDateToUTCMidnight(dateStr) {
+      if (!dateStr || typeof dateStr !== 'string') return null;
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return null;
+
+      const year = Number(parts[0]);
+      const month = Number(parts[1]);
+      const day = Number(parts[2]);
+
+      if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) {
+        return null;
+      }
+      if (month < 1 || month > 12 || day < 1 || day > 31) {
+        return null;
+      }
+
+      const utcMs = Date.UTC(year, month - 1, day);
+      const checkDate = new Date(utcMs);
+
+      // Verify calendar validity (e.g., rejects Feb 30)
+      if (
+        checkDate.getUTCFullYear() !== year ||
+        checkDate.getUTCMonth() !== month - 1 ||
+        checkDate.getUTCDate() !== day
+      ) {
+        return null;
+      }
+
+      return utcMs;
+    }
+
+    /**
+     * Returns today's date in the user's local calendar formatted as 'YYYY-MM-DD'.
+     * @returns {string}
+     */
+    function getLocalTodayYYYYMMDD() {
+      const now = new Date();
+      const yyyy = String(now.getFullYear()).padStart(4, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    /**
+     * Formats a calendar date string ('YYYY-MM-DD') for readable display.
+     * @param {string} dateStr
+     * @returns {string}
+     */
+    function formatReadableUTCDate(dateStr) {
+      const utcMs = parseDateToUTCMidnight(dateStr);
+      if (utcMs === null) return dateStr;
+      return new Intl.DateTimeFormat(undefined, {
+        timeZone: 'UTC',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      }).format(new Date(utcMs));
+    }
+
+    /**
+     * Resets the readout UI to its initial prompt state.
+     */
+    function showEmptyState() {
+      totalDaysReadout.textContent = 'Select two dates';
+      weeksBreakdownReadout.classList.add('hidden');
+      weeksBreakdownReadout.textContent = '';
+      directionBadge.classList.add('hidden');
+      directionBadge.textContent = '';
+      directionBadge.className = 'hidden inline-flex items-center self-start sm:self-auto text-xs font-semibold px-2.5 py-1 rounded-full';
+      directionNote.textContent = 'Choose a start date and an end date above to see the exact day count.';
+    }
+
+    /**
+     * Calculates and renders the day difference between Start Date and End Date.
+     */
+    function updateCalculator() {
+      const startVal = startDateInput.value;
+      const endVal = endDateInput.value;
+
+      if (!startVal || !endVal) {
+        showEmptyState();
+        return;
+      }
+
+      const startUTC = parseDateToUTCMidnight(startVal);
+      const endUTC = parseDateToUTCMidnight(endVal);
+
+      if (startUTC === null || endUTC === null) {
+        showEmptyState();
+        return;
+      }
+
+      // Signed difference in days (positive when End Date > Start Date, negative when earlier)
+      const signedDays = Math.round((endUTC - startUTC) / MS_PER_DAY);
+      const absDays = Math.abs(signedDays);
+
+      // Primary total days readout
+      const dayWord = absDays === 1 ? 'day' : 'days';
+      totalDaysReadout.textContent = `${absDays.toLocaleString()} ${dayWord}`;
+
+      // Weeks and remaining days breakdown
+      const weeks = Math.floor(absDays / 7);
+      const remainingDays = absDays % 7;
+      const weekWord = weeks === 1 ? 'week' : 'weeks';
+      const remDayWord = remainingDays === 1 ? 'day' : 'days';
+
+      weeksBreakdownReadout.textContent =
+        `${weeks.toLocaleString()} ${weekWord}, ${remainingDays} ${remDayWord}`;
+      weeksBreakdownReadout.classList.remove('hidden');
+
+      // Directional note & badge
+      directionBadge.classList.remove('hidden');
+      if (signedDays < 0) {
+        directionBadge.textContent = 'Earlier End Date';
+        directionBadge.className =
+          'inline-flex items-center self-start sm:self-auto text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+        directionNote.textContent =
+          `Note: End date (${formatReadableUTCDate(endVal)}) is earlier than start date (${formatReadableUTCDate(startVal)}). Showing absolute difference of ${absDays.toLocaleString()} ${dayWord}.`;
+      } else if (signedDays === 0) {
+        directionBadge.textContent = 'Same Date';
+        directionBadge.className =
+          'inline-flex items-center self-start sm:self-auto text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200/80 text-slate-700 border border-slate-300';
+        directionNote.textContent =
+          `Start date and end date are both ${formatReadableUTCDate(startVal)}.`;
+      } else {
+        directionBadge.textContent = 'Chronological';
+        directionBadge.className =
+          'inline-flex items-center self-start sm:self-auto text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+        directionNote.textContent =
+          `From ${formatReadableUTCDate(startVal)} to ${formatReadableUTCDate(endVal)}.`;
+      }
+    }
+
+    // Live calculation on input and change events
+    startDateInput.addEventListener('input', updateCalculator);
+    startDateInput.addEventListener('change', updateCalculator);
+    endDateInput.addEventListener('input', updateCalculator);
+    endDateInput.addEventListener('change', updateCalculator);
+
+    // "Set Start to Today" button
+    setStartTodayBtn.addEventListener('click', () => {
+      startDateInput.value = getLocalTodayYYYYMMDD();
+      updateCalculator();
+    });
+
+    // "Set End to Today" button
+    setEndTodayBtn.addEventListener('click', () => {
+      endDateInput.value = getLocalTodayYYYYMMDD();
+      updateCalculator();
+    });
+
+    // "Swap Dates" button
+    swapDatesBtn.addEventListener('click', () => {
+      const tempStart = startDateInput.value;
+      startDateInput.value = endDateInput.value;
+      endDateInput.value = tempStart;
+      updateCalculator();
+    });
+
+    // "Reset / Clear" button
+    resetDatesBtn.addEventListener('click', () => {
+      startDateInput.value = '';
+      endDateInput.value = '';
+      updateCalculator();
+    });
+
+    // Initialize display state on load
+    updateCalculator();
+  </script>
+</body>
+</html>

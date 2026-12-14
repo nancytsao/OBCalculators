@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit Converters</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col justify-between">
+
+  <!-- Header Section -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <!-- Calculator / Scale SVG Icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold text-slate-900 tracking-tight">Unit Converters</h1>
+          <p class="text-xs text-slate-500">Live bidirectional conversions</p>
+        </div>
+      </div>
+      <div class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg self-start sm:self-auto">
+        Type in any field to convert instantly
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 flex-grow">
+
+    <!-- 1. WEIGHT CONVERTER: Grams <-> Pounds & Ounces -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-7 transition-all hover:shadow-md">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+            </svg>
+          </span>
+          <div>
+            <h2 class="text-base sm:text-lg font-semibold text-slate-900">Weight Converter</h2>
+            <p class="text-xs text-slate-500">Grams &harr; Pounds &amp; Ounces</p>
+          </div>
+        </div>
+        <button type="button" onclick="clearWeight()" class="text-xs font-medium text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-3 py-2 rounded-lg transition-colors cursor-pointer">
+          Clear
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-11 gap-4 items-end">
+        <!-- Left Side: Grams -->
+        <div class="md:col-span-5">
+          <label for="gramsInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Grams</label>
+          <div class="relative flex items-center">
+            <input
+              type="number"
+              id="gramsInput"
+              inputmode="decimal"
+              step="any"
+              min="0"
+              placeholder="0"
+              data-allow-negative="false"
+              class="numeric-only w-full rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white pl-4 pr-12 py-3 text-base font-medium text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all"
+            />
+            <span class="absolute right-3.5 text-xs font-semibold text-slate-500 bg-slate-200/70 px-2 py-1 rounded-md select-none">g</span>
+          </div>
+        </div>
+
+        <!-- Middle Swap Indicator -->
+        <div class="md:col-span-1 flex justify-center items-center py-1 md:pb-3">
+          <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center border border-slate-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 rotate-90 md:rotate-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Right Side: Pounds & Ounces -->
+        <div class="md:col-span-5 grid grid-cols-2 gap-3">
+          <div>
+            <label for="poundsInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Pounds</label>
+            <div class="relative flex items-center">
+              <input
+                type="number"
+                id="poundsInput"
+                inputmode="decimal"
+                step="any"
+                min="0"
+                placeholder="0"
+                data-allow-negative="false"
+                class="numeric-only w-full rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white pl-3.5 pr-11 py-3 text-base font-medium text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all"
+              />
+              <span class="absolute right-2.5 text-xs font-semibold text-slate-500 bg-slate-200/70 px-2 py-1 rounded-md select-none">lb</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="ouncesInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Ounces</label>
+            <div class="relative flex items-center">
+              <input
+                type="number"
+                id="ouncesInput"
+                inputmode="decimal"
+                step="any"
+                min="0"
+                placeholder="0"
+                data-allow-negative="false"
+                class="numeric-only w-full rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white pl-3.5 pr-11 py-3 text-base font-medium text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all"
+              />
+              <span class="absolute right-2.5 text-xs font-semibold text-slate-500 bg-slate-200/70 px-2 py-1 rounded-md select-none">oz</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. LENGTH CONVERTER: Feet & Inches <-> Centimeters -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-7 transition-all hover:shadow-md">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h12M6 18h12M6 6v12m12-12v12M9 6v3m3-3v5m3-5v3" />
+            </svg>
+          </span>
+          <div>
+            <h2 class="text-base sm:text-lg font-semibold text-slate-900">Length Converter</h2>
+            <p class="text-xs text-slate-500">Feet &amp; Inches &harr; Centimeters</p>
+          </div>
+        </div>
+        <button type="button" onclick="clearLength()" class="text-xs font-medium text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-3 py-2 rounded-lg transition-colors cursor-pointer">
+          Clear
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-11 gap-4 items-end">
+        <!-- Left Side: Feet & Inches -->
+        <div class="md:col-span-5 grid grid-cols-2 gap-3">
+          <div>
+            <label for="feetInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Feet</label>
+            <div class="relative flex items-center">
+              <input
+                type="number"
+                id="feetInput"
+                inputmode="decimal"
+                step="any"
+                min="0"
+                placeholder="0"
+                data-allow-negative="false"
+                class="numeric-only w-full rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white pl-3.5 pr-11 py-3 text-base font-medium text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all"
+              />
+              <span class="absolute right-2.5 text-xs font-semibold text-slate-500 bg-slate-200/70 px-2 py-1 rounded-md select-none">ft</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="inchesInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Inches</label>
+            <div class="relative flex items-center">
+              <input
+                type="number"
+                id="inchesInput"
+                inputmode="decimal"
+                step="any"
+                min="0"
+                placeholder="0"
+                data-allow-negative="false"
+                class="numeric-only w-full rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white pl-3.5 pr-11 py-3 text-base font-medium text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all"
+              />
+              <span class="absolute right-2.5 text-xs font-semibold text-slate-500 bg-slate-200/70 px-2 py-1 rounded-md select-none">in</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Swap Indicator -->
+        <div class="md:col-span-1 flex justify-center items-center py-1 md:pb-3">
+          <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center border border-slate-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 rotate-90 md:rotate-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Right Side: Centimeters -->
+        <div class="md:col-span-5">
+          <label for="cmInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Centimeters</label>
+          <div class="relative flex items-center">
+            <input
+              type="number"
+              id="cmInput"
+              inputmode="decimal"
+              step="any"
+              min="0"
+              placeholder="0"
+              data-allow-negative="false"
+              class="numeric-only w-full rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white pl-4 pr-12 py-3 text-base font-medium text-slate-900 placeholder-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all"
+            />
+            <span class="absolute right-3.5 text-xs font-semibold text-slate-500 bg-slate-200/70 px-2 py-1 rounded-md select-none">cm</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TEMPERATURE CONVERTER: Fahrenheit <-> Celsius -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-7 transition-all hover:shadow-md">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+          <div>
+            <h2 class="text-base sm:text-lg font-semibold text-slate-900">Temperature Converter</h2>
+            <p class="text-xs text-slate-500">Fahrenheit (&deg;F) &harr; Celsius (&deg;C)</p>
+          </div>
+        </div>
+        <button type="button" onclick="clearTemp()" class="text-xs font-medium text-slate-500 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-3 py-2 rounded-lg transition-colors cursor-pointer">
+          Clear
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-11 gap-4 items-end">
+        <!-- Left Side: Fahrenheit -->
+        <div class="md:col-span-5">
+          <label for="fahrenheitInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Fahrenheit</label>
+          <div class="relative flex items-center">
+            <input
+              type="number"
+              id="fahrenheitInput"
+              inputmode="decimal"
+              step="any"
+              placeholder="32"
+              data-allow-negative="true"
+              class="numeric-only w-full rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white pl-4 pr-12 py-3 text-base font-medium text-slate-900 placeholder-slate-400 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 outline-none transition-all"
+            />
+            <span class="absolute right-3.5 text-xs font-semibold text-slate-500 bg-slate-200/70 px-2 py-1 rounded-md select-none">&deg;F</span>
+          </div>
+        </div>
+
+        <!-- Middle Swap Indicator -->
+        <div class="md:col-span-1 flex justify-center items-center py-1 md:pb-3">
+          <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center border border-slate-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 rotate-90 md:rotate-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Right Side: Celsius -->
+        <div class="md:col-span-5">
+          <label for="celsiusInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Celsius</label>
+          <div class="relative flex items-center">
+            <input
+              type="number"
+              id="celsiusInput"
+              inputmode="decimal"
+              step="any"
+              placeholder="0"
+              data-allow-negative="true"
+              class="numeric-only w-full rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white pl-4 pr-12 py-3 text-base font-medium text-slate-900 placeholder-slate-400 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 outline-none transition-all"
+            />
+            <span class="absolute right-3.5 text-xs font-semibold text-slate-500 bg-slate-200/70 px-2 py-1 rounded-md select-none">&deg;C</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-4 mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-400">
+      Unit Converters
+    </div>
+  </footer>
+
+  <!-- Interactive JavaScript Logic -->
+  <script>
+    /**
+     * Helper: Formats numbers cleanly without trailing zeroes (e.g., 12.5000 -> 12.5, 10.00 -> 10)
+     * @param {number} num - The number to format
+     * @param {number} maxDecimals - Maximum decimal places
+     * @returns {string}
+     */
+    function formatClean(num, maxDecimals = 2) {
+      if (!Number.isFinite(num)) return '';
+      const factor = Math.pow(10, maxDecimals);
+      const rounded = Math.round((num + Number.EPSILON) * factor) / factor;
+      return String(rounded);
+    }
+
+    /**
+     * Strict Numeric Input Enforcement:
+     * Prevents non-numeric keys like 'e', 'E', '+', and blocks '-' on non-negative fields.
+     */
+    document.querySelectorAll('.numeric-only').forEach((input) => {
+      input.addEventListener('keydown', (e) => {
+        const allowNegative = input.dataset.allowNegative === 'true';
+        const invalidChars = ['e', 'E', '+'];
+        if (!allowNegative) {
+          invalidChars.push('-');
+        }
+        if (invalidChars.includes(e.key)) {
+          e.preventDefault();
+        }
+      });
+
+      // Also sanitize pasted text so only valid numeric strings are accepted
+      input.addEventListener('paste', (e) => {
+        const allowNegative = input.dataset.allowNegative === 'true';
+        const pasted = (e.clipboardData || window.clipboardData).getData('text').trim();
+        const pattern = allowNegative ? /^-?\d*\.?\d*$/ : /^\d*\.?\d*$/;
+        if (!pattern.test(pasted)) {
+          e.preventDefault();
+        }
+      });
+    });
+
+    // ==========================================
+    // 1. WEIGHT CONVERTER LOGIC
+    // ==========================================
+    const gramsInput = document.getElementById('gramsInput');
+    const poundsInput = document.getElementById('poundsInput');
+    const ouncesInput = document.getElementById('ouncesInput');
+
+    const GRAMS_PER_POUND = 453.59237;
+    const GRAMS_PER_OUNCE = 28.349523125;
+
+    // Grams -> Pounds & Ounces
+    gramsInput.addEventListener('input', () => {
+      const raw = gramsInput.value.trim();
+      if (raw === '') {
+        poundsInput.value = '';
+        ouncesInput.value = '';
+        return;
+      }
+
+      const grams = parseFloat(raw);
+      if (isNaN(grams)) return;
+
+      const totalOunces = grams / GRAMS_PER_OUNCE;
+      let pounds = Math.floor(totalOunces / 16);
+      let ounces = totalOunces - (pounds * 16);
+
+      // Handle edge case where rounding ounces hits 16.00
+      const roundedOunces = Math.round((ounces + Number.EPSILON) * 100) / 100;
+      if (roundedOunces >= 16) {
+        pounds += 1;
+        ounces = 0;
+      }
+
+      poundsInput.value = String(pounds);
+      ouncesInput.value = formatClean(ounces, 2);
+    });
+
+    // Pounds & Ounces -> Grams
+    function updateGramsFromImperial() {
+      const rawLb = poundsInput.value.trim();
+      const rawOz = ouncesInput.value.trim();
+
+      if (rawLb === '' && rawOz === '') {
+        gramsInput.value = '';
+        return;
+      }
+
+      const pounds = rawLb === '' ? 0 : parseFloat(rawLb);
+      const ounces = rawOz === '' ? 0 : parseFloat(rawOz);
+
+      if (isNaN(pounds) || isNaN(ounces)) return;
+
+      const grams = (pounds * GRAMS_PER_POUND) + (ounces * GRAMS_PER_OUNCE);
+      gramsInput.value = formatClean(grams, 2);
+    }
+
+    poundsInput.addEventListener('input', updateGramsFromImperial);
+    ouncesInput.addEventListener('input', updateGramsFromImperial);
+
+    function clearWeight() {
+      gramsInput.value = '';
+      poundsInput.value = '';
+      ouncesInput.value = '';
+    }
+
+    // ==========================================
+    // 2. LENGTH CONVERTER LOGIC
+    // ==========================================
+    const feetInput = document.getElementById('feetInput');
+    const inchesInput = document.getElementById('inchesInput');
+    const cmInput = document.getElementById('cmInput');
+
+    const CM_PER_FOOT = 30.48;
+    const CM_PER_INCH = 2.54;
+
+    // Feet & Inches -> Centimeters
+    function updateCmFromImperial() {
+      const rawFt = feetInput.value.trim();
+      const rawIn = inchesInput.value.trim();
+
+      if (rawFt === '' && rawIn === '') {
+        cmInput.value = '';
+        return;
+      }
+
+      const feet = rawFt === '' ? 0 : parseFloat(rawFt);
+      const inches = rawIn === '' ? 0 : parseFloat(rawIn);
+
+      if (isNaN(feet) || isNaN(inches)) return;
+
+      const cm = (feet * CM_PER_FOOT) + (inches * CM_PER_INCH);
+      cmInput.value = formatClean(cm, 2);
+    }
+
+    feetInput.addEventListener('input', updateCmFromImperial);
+    inchesInput.addEventListener('input', updateCmFromImperial);
+
+    // Centimeters -> Feet & Inches
+    cmInput.addEventListener('input', () => {
+      const raw = cmInput.value.trim();
+      if (raw === '') {
+        feetInput.value = '';
+        inchesInput.value = '';
+        return;
+      }
+
+      const cm = parseFloat(raw);
+      if (isNaN(cm)) return;
+
+      const totalInches = cm / CM_PER_INCH;
+      let feet = Math.floor(totalInches / 12);
+      let inches = totalInches - (feet * 12);
+
+      // Handle edge case where rounding inches hits 12.00
+      const roundedInches = Math.round((inches + Number.EPSILON) * 100) / 100;
+      if (roundedInches >= 12) {
+        feet += 1;
+        inches = 0;
+      }
+
+      feetInput.value = String(feet);
+      inchesInput.value = formatClean(inches, 2);
+    });
+
+    function clearLength() {
+      feetInput.value = '';
+      inchesInput.value = '';
+      cmInput.value = '';
+    }
+
+    // ==========================================
+    // 3. TEMPERATURE CONVERTER LOGIC
+    // ==========================================
+    const fahrenheitInput = document.getElementById('fahrenheitInput');
+    const celsiusInput = document.getElementById('celsiusInput');
+
+    // Fahrenheit -> Celsius
+    fahrenheitInput.addEventListener('input', () => {
+      const raw = fahrenheitInput.value.trim();
+      if (raw === '' || raw === '-') {
+        celsiusInput.value = '';
+        return;
+      }
+
+      const f = parseFloat(raw);
+      if (isNaN(f)) return;
+
+      const c = (f - 32) * (5 / 9);
+      celsiusInput.value = formatClean(c, 2);
+    });
+
+    // Celsius -> Fahrenheit
+    celsiusInput.addEventListener('input', () => {
+      const raw = celsiusInput.value.trim();
+      if (raw === '' || raw === '-') {
+        fahrenheitInput.value = '';
+        return;
+      }
+
+      const c = parseFloat(raw);
+      if (isNaN(c)) return;
+
+      const f = (c * (9 / 5)) + 32;
+      fahrenheitInput.value = formatClean(f, 2);
+    });
+
+    function clearTemp() {
+      fahrenheitInput.value = '';
+      celsiusInput.value = '';
+    }
+
+  </script>
+</body>
+</html>
